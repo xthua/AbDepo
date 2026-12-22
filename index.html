@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f80">
+<title>AbDepo · 鲍曼不动杆菌荚膜解聚酶数据库</title>
+<meta name="description" content="按酶名、荚膜 K 型、KL 基因座或结构分类浏览鲍曼不动杆菌荚膜解聚酶的公开研究，区分实验验证与文献预测，查看实验结构和文献依据。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath fill='%23078985' d='M20 0 39 11v22L20 44 1 33V11z'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='m8 18 12-7 12 7-12 7-12-7m0 8 12 7 12-7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳至内容</a>
+<header><div class="wrap bar">
+<a href="#catalog" class="brand" aria-label="AbDepo 首页">
+<svg viewBox="0 0 42 46" width="36" height="40" aria-hidden="true"><path fill="#0a8e8a" d="M18.6 1.8q2.4-1.5 4.8 0L39 11q2 1.2 2 3.6v16.8q0 2.4-2 3.6l-15.6 9.2q-2.4 1.5-4.8 0L3 35q-2-1.2-2-3.6V14.6Q1 12.2 3 11z"/><path fill="#086e78" d="m21 22 20-10v20q0 2-2 3L21 45z"/><path fill="#25b5ae" d="M2 12 19 2q2-1.4 4 0l17 10L21 23z"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" d="m9 18 12-7 12 7-12 7-12-7m0 8 12 7 12-7"/></svg>
+<span>Ab<span>Depo</span></span></a>
+<nav aria-label="主导航"><a href="#catalog" data-tab="catalog">解聚酶库</a><a href="#capsules" data-tab="capsules">荚膜索引</a><a href="#structures" data-tab="structures">结构图谱</a><a href="#papers" data-tab="papers">文献库</a><a href="#topics" data-tab="topics">证据专题</a><a href="#review" data-tab="review">核查记录</a></nav>
+<div class="tools"><button class="plain" data-action="about"><i data-icon="help"></i>收录说明</button><button class="primary" data-action="download"><i data-icon="download"></i>下载数据</button></div>
+</div></header>
+<main id="main" tabindex="-1">
+<div id="hero" class="hero"><div class="wrap hbody">
+<div class="intro"><h1>鲍曼不动杆菌<span>荚膜解聚酶数据库</span></h1>
+<div class="en"><em>Acinetobacter baumannii</em> Capsule Depolymerase Database</div>
+<div id="stats"></div></div>
+<button class="feature" data-open="ABD0003" aria-label="查看 APK16_gp47 的 8OPZ 三维结构">
+<svg class="constellation" viewBox="0 0 640 260" aria-hidden="true">
+<g stroke="#659eb5" fill="none" stroke-width="1.1"><path d="M35 113 79 89l41 23v48l-41 24-44-24zM120 112l41-24V40l42-24 42 24m-84 0-41-24M35 160l-43 24M79 184v49l43 24M455 211l40-23 42 23v48m-42-71v-47l42-24 42 24v47l-42 23m0-94V69l42-24 42 24v48l-42 24m0-96V-3m42 72 43-24M579 188l42 24"/><ellipse cx="333" cy="127" rx="269" ry="81" transform="rotate(-16 333 127)" stroke-dasharray="3 6"/></g>
+<g fill="#489ab0"><circle cx="35" cy="160" r="4"/><circle cx="79" cy="89" r="4"/><circle cx="120" cy="112" r="3"/><circle cx="161" cy="40" r="4"/><circle cx="537" cy="117" r="3"/><circle cx="579" cy="45" r="4"/><circle cx="621" cy="117" r="4"/><circle cx="579" cy="188" r="3"/><circle cx="495" cy="188" r="4"/></g></svg>
+<img alt="APK16_gp47 三聚体丝带图" id="featureImage">
+<span class="tag"><i data-icon="cube"></i> PDB 8OPZ <i data-icon="expand"></i></span></button>
+</div></div>
+<div class="wrap content" id="content"></div>
+</main>
+<footer><div class="wrap"><span><b>AbDepo</b> &nbsp; v1.7 &nbsp; · &nbsp; 数据整理于 2026-12-22</span><span>公开文献整理 &nbsp; · &nbsp; 结构数据来自 <a href="https://www.rcsb.org/" target="_blank" rel="noopener">RCSB PDB</a></span></div></footer>
+<dialog id="panel" aria-labelledby="panelTitle"><div class="sheet"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="traces.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+<script src="topics.js"></script>
+<script src="detail.js"></script>
+</body>
+</html>
