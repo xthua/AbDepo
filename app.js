@@ -1,3 +1,4 @@
+
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const paths={
@@ -37,7 +38,7 @@ const statusBadge=e=>'<span class="status '+(isPred(e)?'pred':'')+'">'+e.status+
 const get=id=>all.find(e=>e.id===id),types=(list,key)=>uniq(list.flatMap(e=>evidenceRows(e).map(t=>t[key]))).sort(compare);
 const ks=types(all,'k'),kls=types(all,'kl'),levels=types(all,'evidence');
 const folds=uniq(all.map(e=>e.fold)),methods=uniq(all.map(e=>e.structure)),forms=uniq(all.map(e=>e.form));
-const cite=k=>esc(papers[k].author)+(papers[k].url?' 等 (':' et al. (')+papers[k].year+')';
+const cite=k=>esc(papers[k].author)+(papers[k].url&&!english?' 等 (':' et al. (')+papers[k].year+')';
 const doi=(k,txt)=>'<a target="_blank" rel="noopener" href="'+esc(papers[k].url||'https://doi.org/'+papers[k].doi)+'">'+(txt||esc(papers[k].doi))+'</a>';
 const badge=t=>'<span class="pill '+(t.startsWith('KL')?'kl':'')+'">'+esc(t)+'</span>';
 const labels=arr=>'<span class="pills">'+(arr.length?arr.map(badge).join(''):'<span class="dash" aria-label="未核实">—</span>')+'</span>';
@@ -45,18 +46,18 @@ const shown=(e,k)=>labels(uniq(evidenceRows(e).map(t=>t[k])));
 const empty=()=>({q:'',scope:'',cap:'',fold:'',level:'',sort:'',dir:1,page:1,view:'list'});
 let state=empty(),tab='',result=[],matches=[],control=null,activeEntry=null,timeout;
 const titles={topics:'证据专题',catalog:'解聚酶库',capsules:'荚膜索引',structures:'结构图谱',papers:'文献库',review:'核查记录'};
-const descriptions={topics:'按问题查看数据、原文出处与证据局限。选择专题后，可在该专题内检索并导出。',review:'下列版本变更统计以 v1.1 为基线。身份、编号与出处差异逐项列出，不额外计入主库。',capsules:'按证据来源浏览 K 与 KL。文献预测组仅展示噬菌体相关 K 型和宿主 KL，不能直接认定为酶的底物。',structures:'可旋转浏览晶体结构。文献模型和待核条目另列来源、图表编号与依据。',papers:'查找解聚酶研究、荚膜分型与结构文献，点击酶名可查看对应记录。'};
+const descriptions={topics:'按结构、分型或文献查阅原始证据。',review:'下列版本变更统计以 v1.1 为基线。身份、编号与出处差异逐项列出，不额外计入主库。',capsules:'按证据来源浏览 K 与 KL。文献预测组仅展示噬菌体相关 K 型和宿主 KL，不能直接认定为酶的底物。',structures:'晶体结构按蛋白列出，文献预测模型单列。',papers:'查找解聚酶研究、荚膜分型与结构文献，点击酶名可查看对应记录。'};
 $$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
-$('#stats').innerHTML=[['badge',experiments.length,'实验验证'],['layers',predictions.length,'文献预测'],['cube',all.filter(e=>e.pdb.length).length,'结构已解析'],['book',Object.keys(papers).length,'关联文献']].map(([i,n,t])=>'<div class="statslot"><span class="statpic">'+icon(i,24)+'</span><div><strong>'+n+'</strong><small>'+t+'</small></div></div>').join('');
-$('#featureImage').src=protein.pic('8OPZ');
-const filterKeys={cap:['荚膜分型','layers'],fold:['结构分类','cube'],level:['证据类型','flask']};
+
+
+const filterKeys={cap:['K / KL 分型','layers'],fold:['结构分类','cube'],level:['证据类型','flask']};
 function searchbox(){
- const hint={topics:'搜索名称、ID、关键词或 DOI',review:'搜索核查问题、酶名、菌株、DOI 或 PDB 编号',catalog:'搜索酶名、菌株、K / KL 型、PMID 或 PDB',capsules:'搜索 K 型或 KL 位点，如 KL130',papers:'搜索标题、作者、年份、DOI 或酶名',structures:'搜索酶名、结构特征或 PDB ID'}[tab];
- return '<div class="searchbox">'+icon('search',21)+'<input id="query" aria-label="搜索" type="search" autocomplete="off" placeholder="'+hint+'" value="'+esc(state.q)+'"><kbd>/</kbd><button class="iconbtn" data-action="clearq" aria-label="清空搜索" hidden>'+icon('close')+'</button></div>';
+ const hint={topics:'搜索名称、ID、关键词或 DOI',review:'搜索核查问题、酶名、菌株、DOI 或 PDB 编号',catalog:'酶名、菌株、K / KL 型、PMID 或编号',capsules:'搜索 K 型或 KL 位点，如 KL130',papers:'搜索标题、作者、年份、DOI 或酶名',structures:'搜索酶名、结构特征或 PDB ID'}[tab];
+ return '<div class="searchbox">'+icon('search',21)+'<input id="query" aria-label="检索" type="search" autocomplete="off" placeholder="'+hint+'" value="'+esc(state.q)+'"><kbd>/</kbd><button class="iconbtn" data-action="clearq" aria-label="清空搜索" hidden>'+icon('close')+'</button></div>';
 }
 function filter(key){
  const [word,i]=filterKeys[key];
- return '<div class="filter" data-key="'+key+'"><button data-filter="'+key+'" aria-expanded="false" aria-label="'+word+'">'+icon(i)+'<span>'+word+'</span>'+icon('down',16)+'</button><div class="menu '+(key==='cap'?'capmenu':'')+'" hidden></div></div>';
+ return '<div class="filter" data-key="'+key+'"><button data-filter="'+key+'" aria-expanded="false" aria-label="'+word+'"><span>'+word+'</span>'+icon('down',16)+'</button><div class="menu '+(key==='cap'?'capmenu':'')+'" hidden></div></div>';
 }
 function filterMenu(k){
  const choose=(v,txt,count='')=>'<button data-choose="'+k+'" data-val="'+esc(v)+'" class="opt '+(state[k]===v?'current':'')+'">'+txt+'<small>'+count+'</small></button>';
@@ -71,41 +72,52 @@ function closeMenus(){
  $$('.menu:not([hidden])').forEach(el=>{el.hidden=true;el.previousElementSibling.setAttribute('aria-expanded','false')});
 }
 function drawPage(){
+ endOverview();
+ closeNavigation();
+ document.body.dataset.section=tab;
+ if(miniControls?.destroy)miniControls.destroy();
+ miniControls=null;
+ const info = Object.hasOwn(libraryPages,tab);
+ document.querySelectorAll('header .tools a').forEach(a=>a.toggleAttribute('data-active',a.hash==='#'+tab||(a.hash==='#about'&&info&&tab!=='downloads')));
+ main.classList.toggle('library',info);
  main.classList.toggle('topicArea',tab==='topics');
  $('#hero').hidden=tab!=='catalog';
  $$('nav a').forEach(a=>{const on=a.dataset.tab===tab;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- document.title='AbDepo · '+(tab==='catalog'?'鲍曼不动杆菌荚膜解聚酶数据库':titles[tab]);
- main.innerHTML=(tab==='catalog'?'':'<div class="other"><h1>'+titles[tab]+'</h1><p>'+descriptions[tab]+'</p></div>')+(tab==='catalog'?reviewJump():'')+(tab==='topics'?topicMenu():'')+'<div class="filterrow '+(tab!=='catalog'?'single':'')+'">'+searchbox()+(tab==='catalog'?Object.keys(filterKeys).map(filter).join(''):'')+'</div><div id="results"></div>';
+ if(tab==='overview'){drawOverview();return}
+ if(info){drawLibrary(tab);return}
+ document.title='AbDepo · '+(english?(tab==='catalog'?dbTitle:translateText(titles[tab])):(tab==='catalog'?'鲍曼不动杆菌荚膜解聚酶数据库':titles[tab]));
+ main.dataset.page=tab;main.innerHTML=(tab==='catalog'?'':'<div class="other"><h1>'+titles[tab]+'</h1><p>'+descriptions[tab]+'</p></div>')+(tab==='topics'?topicMenu():'')+'<div class="filterrow '+(tab!=='catalog'?'single':'')+'">'+searchbox()+(tab==='catalog'?Object.keys(filterKeys).map(filter).join(''):'')+'</div><div id="results"></div>';
  refresh();
 }
 function route(){
  const [page,qs='']=location.hash.slice(1).split('?');
- const next=Object.hasOwn(titles,page)?page:'catalog';
+ const next=page==='overview'||(!page&&!qs)?'overview':Object.hasOwn(titles,page)||Object.hasOwn(libraryPages,page)?page:'catalog';
  tab=next;state=empty();
  const params=new URLSearchParams(qs);
  state.topic=sectionById(params.get('s')).id;state.tag=params.get('tag')||'';
  if(['实验验证','文献预测'].includes(params.get('group')))state.scope=params.get('group');
  if(params.get('q'))state.q=params.get('q');
  if(ks.includes(params.get('cap'))||kls.includes(params.get('cap')))state.cap=params.get('cap');
+ restoreOptions(params);
  if(panel.open)panel.close();
  drawPage();window.scrollTo(0,0);
- if(params.get('id')&&get(params.get('id')))detail(params.get('id'));
+ if(!Object.hasOwn(libraryPages,tab)&&params.has('id')&&get(params.get('id')))detail(params.get('id'));
 }
 const simplify=v=>String(v).toLowerCase().normalize('NFKC').replace(/φ/g,'phi').replace(/[\s_.\-·]/g,'');
 function findRows(){
- const terms=state.q.trim().replace(/\b(KL?)\s+(?=\d)/ig,'$1').split(/\s+/).filter(Boolean);
+ const af=afNumber(state.q),terms=af?[]:normalizeQuery(state.q).split(/\s+/).filter(Boolean);
  const hits=[];
  for(const e of all){
-  if(tab==='structures'&&!e.pdb.length)continue;
+  if(tab==='structures'&&!e.pdb.length)continue; if(af&&!afMatch(modelMap.get(e.id),af))continue;
   if(state.fold&&![e.fold,e.structure,e.form,...e.domain].includes(state.fold)&&!(state.fold==='含 β-螺旋'&&e.fold.includes('β-螺旋')))continue;
-  const text=simplify([e.name,e.aliases,e.id,e.phage,...e.pdb,e.status,e.mechanismReview?.source,e.structureCheck?.method,e.structureCheck?.location,e.prediction?.testStatus,e.fold,e.form,e.structure,e.kind,...e.domain,'本版'+e.revision,e.identity,...e.refs.flatMap(k=>[papers[k].doi,papers[k].pmid])].join('|'));
+  const text=simplify([...translatedTerms(e),e.name,e.aliases,e.id,e.phage,...e.pdb,e.status,e.mechanismReview?.source,e.structureCheck?.method,e.structureCheck?.location,e.prediction?.testStatus,e.fold,e.form,e.structure,e.kind,...e.domain,'本版'+e.revision,e.identity,...e.refs.flatMap(k=>[papers[k].doi,papers[k].pmid])].join('|'));
   const targets=evidenceRows(e).filter(t=>{
    if(state.cap&&t.k!==state.cap&&t.kl!==state.cap)return false;
    if(state.level&&state.level!==t.evidence)return false;
    return terms.every(term=>{
      if(/^AB[DP]\d{4}$/i.test(term))return e.id===term.toUpperCase();
-     if(/^kl?\d+(?:-?v\d*)?$/i.test(term))return [t.k,t.kl].some(v=>v.toLowerCase()===term.toLowerCase());
-     return text.includes(simplify(term))||simplify(t.strain+'|'+t.evidence).includes(simplify(term));
+     if(/^kl?\d+(?:-?v\d*)?$/i.test(term))return [t.k,t.kl].some(v=>canonicalType(v)===canonicalType(term));
+     return text.includes(simplify(term))||simplify(t.strain+'|'+t.evidence+'|'+(words[t.evidence]||'')).includes(simplify(term));
    });
   });
   if(targets.length)hits.push(isPred(e)?e:{...e,targets});
@@ -135,10 +147,10 @@ function heading(title,n,hits){
  const reset=active?'<button class="link" data-action="reset">重置</button>':'';
  const titleRow='<div class="rowtitle"><h2>'+title+'</h2><span class="total" aria-live="polite" aria-label="'+n+' 条结果">'+n+'</span>'+(tab==='catalog'?'':reset)+'</div>';
  if(tab!=='catalog')return '<div class="heading">'+titleRow+'</div>';
- return '<div class="heading"><div class="sr">'+titleRow+'</div>'+scopeButtons(hits)+'<div class="barend">'+reset+'<button class="plain" data-action="export" '+(!n?'disabled':'')+'>'+icon('download',17)+'导出结果</button><div class="view">'+['list','grid'].map((v,i)=>'<button data-view="'+v+'" class="'+(state.view===v?'selected':'')+'" aria-pressed="'+(state.view===v)+'" aria-label="'+(i?'卡片视图':'表格视图')+'">'+icon(i?'grid':'table',17)+'</button>').join('')+'</div></div></div>';
+ return '<div class="heading"><div class="sr">'+titleRow+'</div>'+scopeButtons(hits)+'<div class="barend">'+reset+sortControl()+'<button class="plain" data-action="export" '+(!n?'disabled':'')+'>'+icon('download',17)+'导出 CSV</button><div class="view">'+['list','grid'].map((v,i)=>'<button data-view="'+v+'" class="'+(state.view===v?'selected':'')+'" aria-pressed="'+(state.view===v)+'" aria-label="'+(i?'卡片视图':'表格视图')+'">'+icon(i?'grid':'table',17)+'</button>').join('')+'</div></div></div>';
 }
 function noHits(){
- return '<div class="empty">'+icon('search',34)+'<h3>没有匹配的记录</h3><p>可检查编号或清除筛选条件。本库未收录不代表没有活性。</p><button class="outline" data-action="reset">清除筛选</button></div>';
+ return '<div class="empty">'+icon('search',34)+'<h3>没有匹配的记录</h3><p>请检查编号或改用其他检索词。未收录不代表无活性。</p><button class="outline" data-action="reset">清除筛选</button></div>';
 }
 function pager(n,step){
  const pages=Math.ceil(n/step);
@@ -147,6 +159,33 @@ function pager(n,step){
  return '<div class="pager"><span>显示第 '+((state.page-1)*step+1)+'–'+Math.min(n,state.page*step)+' 条，共 '+n+' 条</span><div class="pages">'+btn(state.page-1,icon('left',16),'上一页')+Array.from({length:pages},(_,i)=>i+1).filter(p=>pages<8||p===1||p===pages||Math.abs(p-state.page)<2||state.page<4&&p<5||state.page>pages-3&&p>pages-4).map((p,i,a)=>(p-a[i-1]>1?'<span class="dots">…</span>':'')+btn(p,p,'第 '+p+' 页')).join('')+btn(state.page+1,icon('right',16),'下一页')+'</div></div>';
 }
 function refresh(){
+ const from=$('.scope .selectionPlate')?.getBoundingClientRect();
+ const restore=document.activeElement?.closest('#results button')?.dataset;
+ renderResults();
+ const button=$('.scope [aria-pressed="true"]');
+ if(button){
+  const plate=document.createElement('span');
+  plate.className='selectionPlate';plate.setAttribute('aria-hidden','true');button.prepend(plate);
+  if(from&&from.width&&!lowMotion.matches&&plate.animate){
+   const to=plate.getBoundingClientRect();
+   if(to.width&&Math.abs(to.left-from.left)>1){
+    const dx=from.left-to.left,ratio=from.width/to.width;
+    plate.animate([{transform:'translateX('+dx+'px) scaleX('+ratio+')'},{transform:'none'}],
+      {duration:235,easing:'cubic-bezier(.2,.82,.2,1)'});
+   }
+  }
+ }
+ if(restore){
+  let target;
+  if(restore.scope!==undefined)target=button;
+  if(restore.view)target=$('.view [aria-pressed=true]');
+  if(restore.page)target=$('.pages [aria-current=page]');
+  if(restore.sort)target=$('th[aria-sort] button');
+  target?.focus({preventScroll:true});
+ }
+ saveLocation();
+}
+function renderResults(){
  updateControls();
  const out=$('#results');
  if(tab==='capsules')return capsulePage(out);
@@ -158,40 +197,41 @@ function refresh(){
  const grid=state.view==='grid'||tab==='structures',size=grid?9:10;
  if(state.page>Math.max(1,Math.ceil(result.length/size)))state.page=1;
  const sub=result.slice((state.page-1)*size,state.page*size);
- const notice=tab==='catalog'&&sub.some(isPred)?'<div class="scopeNote">'+icon('help',17)+'<span>预测条目的 K 型来自噬菌体关联，KL 来自宿主分型。橙色标签不计入酶活验证统计。</span></div>':'';
- out.innerHTML=(tab==='structures'?structureNav():'')+heading(tab==='structures'?'实验结构':'解聚酶目录',result.length,hits)+notice+(!sub.length?noHits():grid?'<div class="grid">'+sub.map(card).join('')+'</div>':table(sub))+pager(result.length,size);
+ const notice=tab==='catalog'&&sub.some(isPred)?'<div class="scopeNote">'+icon('help',17)+'<span>预测记录中的 K 型与 KL 分别来自噬菌体关联和宿主分型，不能据此判定酶活。</span></div>':'';
+ out.innerHTML=(tab==='structures'?structureNav():'')+heading(tab==='structures'?'实验结构':'解聚酶目录',result.length,hits)+notice+(!sub.length?noHits():grid?'<div class="grid">'+sub.map(card).join('')+'</div>':table(sub))+pager(result.length,size);if(!grid&&result.length)showEntry(chosen);
 }
 function structureLine(e){
  return (e.fold||e.domain.join(' · ')||e.form)+'<span class="submeta">'+(e.pdb.length?icon('cube',14)+e.pdb[0]+(e.pdb.length>1?' +'+(e.pdb.length-1):''):e.structure)+'</span>';
 }
-function table(rows){
- const col=(k,label,cl='')=>'<th class="'+cl+'" '+(state.sort===k?'aria-sort="'+(state.dir===1?'ascending':'descending')+'"':'')+'>'+(k?'<button data-sort="'+k+'">'+label+(state.sort===k?(state.dir===1?' ↑':' ↓'):icon('sort',14))+'</button>':label)+'</th>';
- return '<div class="frame"><table aria-label="解聚酶目录"><thead><tr>'+col('name','解聚酶')+col('phage','来源噬菌体')+col('k',state.scope==='文献预测'?'关联 K 型':'荚膜 K 型')+col('kl',state.scope==='文献预测'?'宿主 KL':'KL 位点')+col('','结构特征')+col('','证据类型','hide-sm')+col('year','主文献','hide-med')+'<th></th></tr></thead><tbody>'+rows.map(row).join('')+'</tbody></table></div>';
-}
-function row(e){
- const a=papers[evidenceRows(e)[0].ref];
- const thumb=e.pdb.length?'<img class="thumb" alt="" src="'+protein.pic(e.pdb[0],true)+'">':'<span class="blankthumb">'+icon('helix',22)+'</span>';
- return '<tr class="'+(isPred(e)?'candidate':'assayed')+'" data-open="'+e.id+'"><td><button class="protein" data-open="'+e.id+'">'+thumb+'<span><strong>'+esc(e.name)+'</strong><span class="code">'+e.id+statusBadge(e)+'</span></span></button></td><td>'+esc(e.phage)+'</td><td data-label="K 型">'+shown(e,'k')+'</td><td data-label="KL">'+shown(e,'kl')+'</td><td>'+structureLine(e)+'</td><td class="hide-sm">'+uniq(evidenceRows(e).map(t=>t.evidence)).map(level=>'<span class="measure">'+icon(isPred(e)?'layers':level==='产物解析'?'badge':'flask',16)+level+'</span>').join('<br>')+'</td><td class="hide-med"><span class="ref">'+esc(a.author)+(a.url?' 等':' et al.')+'<em>'+a.year+'</em></span></td><td>'+icon('right',18)+'</td></tr>';
-}
+
+
+
+
+
+
+
+
+
 function card(e){
  const img=e.pdb.length?'<img alt="'+e.pdb[0]+' 丝带图" src="'+protein.pic(e.pdb[0])+'"><span class="tag">'+icon('cube',16)+e.pdb.join(' · ')+'</span>':icon('helix',42);
  return '<article class="tile '+(isPred(e)?'candidate':'assayed')+'" data-open="'+e.id+'"><div class="photo">'+statusBadge(e)+img+'</div><div class="space"><button class="ename" data-open="'+e.id+'">'+esc(e.name)+'</button><span class="muted">'+e.id+'</span></div>'+labels([...types([e],'k'),...types([e],'kl')])+'<p>'+esc(e.phage)+' · '+(e.fold||e.form)+'</p><p>'+(isPred(e)?e.prediction.evidence+' · ':'')+e.structure+(e.pdb.length?' · '+DB.pdb[e.pdb[0]]+' Å':'')+'</p></article>';
 }
 function capsulePage(out){
- const q=state.q.toUpperCase().replace(/\s+/g,'');
+ const q=canonicalType(state.q);
  function group(items,key,title){
-  const ts=types(items,key).filter(t=>/^KL?\d/.test(q)?t===q:t.includes(q)),scope=items[0].status;
+  const ts=types(items,key).filter(t=>/^KL?\d/.test(q)?canonicalType(t)===q:canonicalType(t).includes(q)),scope=items[0].status;
   return !ts.length?'':'<div class="group '+(scope==='文献预测'?'candidate':'')+'"><h2>'+title+' <span class="total">'+ts.length+'</span></h2><div class="capgrid">'+ts.map(t=>'<button class="capbox" data-group="'+scope+'" data-cap="'+t+'">'+badge(t)+'<span>'+items.filter(e=>evidenceRows(e).some(v=>v[key]===t)).length+' 条</span></button>').join('')+'</div></div>';
  }
  out.innerHTML=group(experiments,'kl','实验组 · 菌株 KL 基因座')+group(experiments,'k','实验组 · 荚膜 K 型')+group(predictions,'kl','预测组 · 宿主 KL 基因座')+group(predictions,'k','预测组 · 噬菌体关联 K 型')||noHits();
 }
 function source(k,linked=false){
  const p=papers[k];
- return '<article class="source"><p>'+esc(p.author)+(p.url?' 等':' et al.')+' &nbsp;·&nbsp; '+esc(p.journal)+' &nbsp;·&nbsp; '+p.year+(p.recordType&&!p.versionOf?'　'+esc(p.recordType):'')+'</p><h3>'+doi(k,esc(p.title))+'</h3><div><span class="refitem">DOI &nbsp;'+doi(k)+'</span>'+(p.pmid?'<a target="_blank" class="refitem" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/'+p.pmid+'/">PubMed '+p.pmid+'</a>':'')+'</div>'+(p.pmcid?'<div class="xref">'+external('PMC 全文 '+p.pmcid,'https://pmc.ncbi.nlm.nih.gov/articles/'+p.pmcid+'/')+'</div>':'')+(p.recordNote?'<div class="paperNote">'+esc(p.recordNote)+'</div>':'')+(linked?papersOnTopics(k):'')+(linked?DB.review.filter(r=>r.refs.includes(k)).map(r=>'<a class="inlineReview" href="#review?q='+encodeURIComponent(r.title)+'">核查 · '+esc(r.title)+'</a>').join(''):'')+(linked?all.filter(e=>e.refs.includes(k)).map(e=>'<button class="'+(isPred(e)?'pred':'')+'" data-open="'+e.id+'">'+esc(e.name)+(isPred(e)?' · 预测':'')+'</button>').join(''):'')+'</article>';
+ return '<article class="source"><p>'+esc(p.author)+(p.url&&!english?' 等':' et al.')+' &nbsp;·&nbsp; '+esc(english?translateText(p.journal):p.journal)+' &nbsp;·&nbsp; '+p.year+(p.recordType&&!p.versionOf?'　'+esc(english?translateText(p.recordType):p.recordType):'')+'</p><h3>'+doi(k,esc(p.title))+'</h3><div><span class="refitem">DOI &nbsp;'+doi(k)+'</span>'+(p.pmid?'<a target="_blank" class="refitem" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/'+p.pmid+'/">PubMed '+p.pmid+'</a>':'')+'</div>'+(p.pmcid?'<div class="xref">'+external('PMC 全文 '+p.pmcid,'https://pmc.ncbi.nlm.nih.gov/articles/'+p.pmcid+'/')+'</div>':'')+(p.recordNote?'<div class="paperNote">'+esc(p.recordNote)+'</div>':'')+(linked?papersOnTopics(k):'')+(linked?DB.review.filter(r=>r.refs.includes(k)).map(r=>'<a class="inlineReview" href="#review?q='+encodeURIComponent(r.title)+'">核查 · '+esc(r.title)+'</a>').join(''):'')+(linked?all.filter(e=>e.refs.includes(k)).map(e=>'<button class="'+(isPred(e)?'pred':'')+'" data-open="'+e.id+'">'+esc(e.name)+(isPred(e)?tr(' · 预测',' · Predicted'):'')+'</button>').join(''):'')+'</article>';
 }
 function paperPage(out){
- matches=Object.keys(papers).filter(k=>simplify(Object.values(papers[k]).concat(all.filter(e=>e.refs.includes(k)).flatMap(e=>[e.name,e.id,e.phage]),DB.review.filter(r=>r.refs.includes(k)).map(r=>r.title)).join(' ')).includes(simplify(state.q))).sort((a,b)=>papers[b].year-papers[a].year||compare(papers[a].author,papers[b].author));
- out.innerHTML=heading('关联文献',matches.length)+'<p class="topicLead">按题录计数。B5、IME284 和 Dpo71 各有一组预印本与正式版。仅作方法依据的论文和勘误单独标注。</p>'+'<a class="jumpTopics" href="#topics?s=reading">阅读研究摘要与证据局限 →</a>'+(matches.length?matches.slice((state.page-1)*10,state.page*10).map(k=>source(k,true)).join('')+pager(matches.length,10):noHits());
+ matches=Object.keys(papers).filter(k=>simplify(Object.values(papers[k]).concat(all.filter(e=>e.refs.includes(k)).flatMap(e=>[e.name,e.id,e.phage]),DB.review.filter(r=>r.refs.includes(k)).map(r=>r.title)).join(' ')).includes(simplify(normalizeQuery(state.q)))).sort((a,b)=>papers[b].year-papers[a].year||compare(papers[a].author,papers[b].author));
+ if(state.page>Math.ceil(matches.length/10))state.page=1;
+ out.innerHTML=heading('关联文献',matches.length)+'<p class="topicLead">按题录计数。B5、IME284 和 Dpo71 各有一组预印本与正式版。仅作方法依据的论文和勘误单独标注。</p>'+'<a class="jumpTopics" href="#topics?s=reading">文献解读与证据范围</a>'+(matches.length?matches.slice((state.page-1)*10,state.page*10).map(k=>source(k,true)).join('')+pager(matches.length,10):noHits());
 }
 
 function reviewPage(out){

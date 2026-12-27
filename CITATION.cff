@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this database version and the original publications supporting the records you use."
+type: dataset
+title: "AbDepo: Acinetobacter baumannii Capsule Depolymerase Database"
+authors:
+  - name: "AbDepo"
+version: "1.7"
+date-released: 2026-12-22
+url: "https://xthua.github.io/AbDepo/"
+repository-code: "https://github.com/xthua/AbDepo"
+repository-artifact: "https://github.com/xthua/AbDepo/blob/5755565476cc70ec15425317e5c3d816b5919e6c/data.js"

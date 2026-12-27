@@ -1,38 +1,35 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#087f80">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfbfd">
+<meta name="description" content="AbDepo is a literature database of Acinetobacter baumannii capsule depolymerases. Browse experimental reports and published predictions with their original sources.">
 <title>AbDepo · 鲍曼不动杆菌荚膜解聚酶数据库</title>
-<meta name="description" content="按酶名、荚膜 K 型、KL 基因座或结构分类浏览鲍曼不动杆菌荚膜解聚酶的公开研究，区分实验验证与文献预测，查看实验结构和文献依据。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath fill='%23078985' d='M20 0 39 11v22L20 44 1 33V11z'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='m8 18 12-7 12 7-12 7-12-7m0 8 12 7 12-7'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="fluid.css">
+<link rel="stylesheet" href="sheet.css">
 </head>
 <body>
 <a class="skip" href="#main">跳至内容</a>
 <header><div class="wrap bar">
-<a href="#catalog" class="brand" aria-label="AbDepo 首页">
-<svg viewBox="0 0 42 46" width="36" height="40" aria-hidden="true"><path fill="#0a8e8a" d="M18.6 1.8q2.4-1.5 4.8 0L39 11q2 1.2 2 3.6v16.8q0 2.4-2 3.6l-15.6 9.2q-2.4 1.5-4.8 0L3 35q-2-1.2-2-3.6V14.6Q1 12.2 3 11z"/><path fill="#086e78" d="m21 22 20-10v20q0 2-2 3L21 45z"/><path fill="#25b5ae" d="M2 12 19 2q2-1.4 4 0l17 10L21 23z"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" d="m9 18 12-7 12 7-12 7-12-7m0 8 12 7 12-7"/></svg>
-<span>Ab<span>Depo</span></span></a>
-<nav aria-label="主导航"><a href="#catalog" data-tab="catalog">解聚酶库</a><a href="#capsules" data-tab="capsules">荚膜索引</a><a href="#structures" data-tab="structures">结构图谱</a><a href="#papers" data-tab="papers">文献库</a><a href="#topics" data-tab="topics">证据专题</a><a href="#review" data-tab="review">核查记录</a></nav>
-<div class="tools"><button class="plain" data-action="about"><i data-icon="help"></i>收录说明</button><button class="primary" data-action="download"><i data-icon="download"></i>下载数据</button></div>
+<a class="logotype" href="#overview" aria-label="AbDepo 首页"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><defs><linearGradient id="rib" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#21b9dd"/><stop offset=".55" stop-color="#166de2"/><stop offset="1" stop-color="#454dcc"/></linearGradient></defs><path d="M2 30 13.5 5Q15 2 18 2q3 0 4.5 3l11.4 25h-7.6L17.9 10.4 9.6 30Z" fill="url(#rib)"/><path d="M3.6 26q7.8-12.2 17.1-6.2c5.5 3.7 8.6 4.4 13.1.2-1.2 6.5-7.3 10.6-14.5 6.1-6.6-4.1-10-3.8-17.3 4Z" fill="#27b5c3"/></svg>AbDepo</a>
+<nav aria-label="主导航" id="globalNav">
+<a data-tab="overview" href="#overview">概览</a>
+<a data-tab="catalog" href="#catalog">解聚酶目录</a><a data-tab="capsules" href="#capsules">荚膜索引</a>
+<a data-tab="structures" href="#structures">结构图谱</a><a data-tab="papers" href="#papers">文献库</a>
+<a data-tab="topics" href="#topics">证据专题</a>
+</nav>
+<div class="tools"><a class="siteLink" href="#about">关于</a><button class="plain" id="language" type="button" lang="en" aria-label="English">EN</button><a class="downAll" href="#downloads">下载数据</a><button id="menuToggle" type="button" aria-expanded="false" aria-controls="globalNav" aria-label="导航菜单"><span></span><span></span></button></div>
 </div></header>
 <main id="main" tabindex="-1">
-<div id="hero" class="hero"><div class="wrap hbody">
-<div class="intro"><h1>鲍曼不动杆菌<span>荚膜解聚酶数据库</span></h1>
-<div class="en"><em>Acinetobacter baumannii</em> Capsule Depolymerase Database</div>
-<div id="stats"></div></div>
-<button class="feature" data-open="ABD0003" aria-label="查看 APK16_gp47 的 8OPZ 三维结构">
-<svg class="constellation" viewBox="0 0 640 260" aria-hidden="true">
-<g stroke="#659eb5" fill="none" stroke-width="1.1"><path d="M35 113 79 89l41 23v48l-41 24-44-24zM120 112l41-24V40l42-24 42 24m-84 0-41-24M35 160l-43 24M79 184v49l43 24M455 211l40-23 42 23v48m-42-71v-47l42-24 42 24v47l-42 23m0-94V69l42-24 42 24v48l-42 24m0-96V-3m42 72 43-24M579 188l42 24"/><ellipse cx="333" cy="127" rx="269" ry="81" transform="rotate(-16 333 127)" stroke-dasharray="3 6"/></g>
-<g fill="#489ab0"><circle cx="35" cy="160" r="4"/><circle cx="79" cy="89" r="4"/><circle cx="120" cy="112" r="3"/><circle cx="161" cy="40" r="4"/><circle cx="537" cy="117" r="3"/><circle cx="579" cy="45" r="4"/><circle cx="621" cy="117" r="4"/><circle cx="579" cy="188" r="3"/><circle cx="495" cy="188" r="4"/></g></svg>
-<img alt="APK16_gp47 三聚体丝带图" id="featureImage">
-<span class="tag"><i data-icon="cube"></i> PDB 8OPZ <i data-icon="expand"></i></span></button>
-</div></div>
-<div class="wrap content" id="content"></div>
-</main>
-<footer><div class="wrap"><span><b>AbDepo</b> &nbsp; v1.7 &nbsp; · &nbsp; 数据整理于 2026-12-22</span><span>公开文献整理 &nbsp; · &nbsp; 结构数据来自 <a href="https://www.rcsb.org/" target="_blank" rel="noopener">RCSB PDB</a></span></div></footer>
+<noscript><div class="wrap"><h1>AbDepo</h1><p>浏览和检索需要启用 JavaScript。<a href="https://github.com/xthua/AbDepo">查看数据仓库</a></p></div></noscript>
+<div class="wrap" id="hero"><div><h1>鲍曼不动杆菌荚膜解聚酶数据库</h1><p lang="en"><i>Acinetobacter baumannii</i><span> Capsule Depolymerase Database</span></p></div>
+<div id="edition"><a href="#versions" title="更新记录">v1.7</a><time datetime="2026-12-22">2026-12-22</time><a class="link" href="#methods">收录说明</a><a class="link" href="#cite">引用</a></div></div>
+<div class="wrap content" id="content"></div></main>
+<footer><div class="wrap"><span class="footIdentity"><strong>AbDepo</strong>　v1.7　·　2026-12-22</span>
+<div class="endlinks"><div><b>项目</b><a href="#about">关于</a><a href="#methods">收录说明</a><a href="#feedback">纠错与投稿</a></div><div><b>数据与引用</b><a href="#cite">引用</a><a href="#versions">更新记录</a><a target="_blank" rel="noopener" href="https://github.com/xthua/AbDepo">GitHub</a></div><div><b>文献核查</b><a href="#review">核查记录</a><a href="#topics?s=recheck">待核问题</a><a href="#topics?s=materials">原文与附件</a></div></div>
+</div></footer>
 <dialog id="panel" aria-labelledby="panelTitle"><div class="sheet"></div></dialog>
 <div id="toast" role="status"></div>
 <script src="data.js"></script>
@@ -40,6 +37,11 @@
 <script src="model.js"></script>
 <script src="app.js"></script>
 <script src="topics.js"></script>
+<script src="catalog.js"></script>
+<script src="locales.js"></script>
+<script src="library.js"></script>
+<script src="language.js"></script>
+<script src="fluid.js"></script>
 <script src="detail.js"></script>
-</body>
-</html>
+<script src="sheet.js"></script>
+</body></html>
