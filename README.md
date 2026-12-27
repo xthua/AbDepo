@@ -11,6 +11,16 @@ Choose **EN** for the English interface. The English catalogue retains the origi
 - The **Downloads** page includes a bilingual field key for the evidence and bibliography files.
 - **Version history** offers compact indexes for releases 1.0–1.7. The [fixed data snapshot](https://github.com/xthua/AbDepo/blob/5755565476cc70ec15425317e5c3d816b5919e6c/data.js) identifies the source for version 1.7.
 
+## AlphaFold DB cross-references
+
+The optional `afdb.js` index supplements the v1.7 catalogue. It leaves the base JSON, experimental evidence, PDB coordinates and literature structure annotations unchanged. [Downloads](https://xthua.github.io/AbDepo/#downloads) provides a [92-row review](./afdb.csv) and a [74-row list of unresolved links](./afdb-gaps.csv). Both exports are available in English and Chinese.
+
+The review linked 18 records to 15 distinct public models. Five records share one identical full-length sequence and one model. One record links to two models. The collection contains 12 [BFVD](https://doi.org/10.1093/nar/gkae1119) entries and three Google DeepMind entries hosted by [AlphaFold DB](https://alphafold.ebi.ac.uk/). The links open the external record. No structure files are redistributed here.
+
+Published protein accessions were reconciled against source metadata, current and archived UniProt identifiers and [UniParc](https://www.ebi.ac.uk/training/online/courses/uniprot-quick-tour/the-uniprot-databases/uniparc/). Model IDs and full-length identity were checked against AlphaFold DB metadata. Shared sequences retain their original catalogue records. A source conflict is excluded. No match by name, homology or phage alone qualifies for a link. Model versions are record revisions. Predictions do not establish enzyme activity, substrate specificity or experimental structure.
+
+Of the 74 remaining records, 57 had no verified full-length match in this review, nine lacked an archive mapping for comparison, six lacked a unique protein identification, one had conflicting source metadata and one needs a service retry. These results describe the search and may change as external indexes are updated.
+
 ## Citation
 
 AbDepo. *Acinetobacter baumannii* Capsule Depolymerase Database [database]. Version 1.7. 2026-12-22. https://xthua.github.io/AbDepo/

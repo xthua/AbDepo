@@ -28,10 +28,10 @@ function detail(id){
  const e=get(id);if(!e)return;
  saveLocation(e.id);
  activeEntry=e;
- const fields=[['功能证据',e.status],['来源',e.phage],['酶学分类',e.kind],['蛋白形态注释',e.form],['折叠或结构域',e.fold||e.domain.join(' · ')||'未细分'],['结构依据',e.structure],...e.identity?[['身份核对',e.identity]]:[]];
+  const fields=[['功能证据',e.status],['来源',e.phage],['酶学分类',e.kind],['蛋白形态注释',e.form],['折叠或结构域',e.fold||e.domain.join(' · ')||'未细分'],[afdbRow(e)?tr('文献结构依据','Structure in literature'):'结构依据',e.structure],...e.identity?[['身份核对',e.identity]]:[]];
  const sources=t=>doi(t.ref,cite(t.ref))+' · '+esc(english?translateText(t.location||""):t.location)+(t.locus&&t.locus!==t.ref?tr(' &nbsp;·&nbsp; KL 分型 ',' &nbsp;·&nbsp; KL typing ')+doi(t.locus,cite(t.locus)):'');
  const rows=e.targets.map(t=>'<div class="target"><div class="pills">'+[t.k,t.kl].filter(Boolean).map(badge).join('')+(!t.k&&!t.kl?'分型未核实':'')+'<span>&nbsp;'+esc(t.strain)+'</span><span class="measure" style="margin-left:auto">'+icon('flask',16)+t.evidence+'</span></div><div class="reference">'+sources(t)+(t.typing?'<div class="typing">'+esc(t.typing)+'</div>':'')+'</div></div>').join('');
- const names=[e.proteinTerms.length?'别名与检索词　'+esc(e.proteinTerms.join('、')):'',e.strainTerms.length?'菌株别名　'+esc(e.strainTerms.join('、')):''].filter(Boolean); const props='<div class="fields">'+fields.map(([t,v])=>'<div><small>'+t+'</small>'+esc(v)+'</div>').join('')+'</div>'; const evidence=isPred(e)?predictionEvidence(e):'<h3>实验依据</h3>'+rows; const note=(e.comment||e.panel)?'<div class="note">'+esc(e.comment)+(e.panel?'<br>'+esc(e.panel):'')+'</div>':''; showPanel(esc(e.name)+' <span class="muted">'+e.id+'</span>',recordTools(e)+(names.length?'<p class="reference namesLine">'+names.join('<br>')+'</p>':'')+evidence+note+'<h3>蛋白信息</h3>'+props+'<div id="modelview"></div>'+entryInsights(e)+annotationView(e)+'<h3>关联文献</h3>'+e.refs.map(k=>source(k)).join('')+'<details class="chronicle"><summary>条目修订</summary><p>相对 v1.1　'+esc(e.revision)+'</p>'+versionsFor(e)+'</details>');
+ const names=[e.proteinTerms.length?'别名与检索词　'+esc(e.proteinTerms.join('、')):'',e.strainTerms.length?'菌株别名　'+esc(e.strainTerms.join('、')):''].filter(Boolean); const props='<div class="fields">'+fields.map(([t,v])=>'<div><small>'+t+'</small>'+esc(v)+'</div>').join('')+'</div>'; const evidence=isPred(e)?predictionEvidence(e):'<h3>实验依据</h3>'+rows; const note=(e.comment||e.panel)?'<div class="note">'+esc(e.comment)+(e.panel?'<br>'+esc(e.panel):'')+'</div>':''; showPanel(esc(e.name)+' <span class="muted">'+e.id+'</span>',recordTools(e)+(names.length?'<p class="reference namesLine">'+names.join('<br>')+'</p>':'')+evidence+note+'<h3>蛋白信息</h3>'+props+afdbView(e)+'<div id="modelview"></div>'+entryInsights(e)+annotationView(e)+'<h3>关联文献</h3>'+e.refs.map(k=>source(k)).join('')+'<details class="chronicle"><summary>条目修订</summary><p>相对 v1.1　'+esc(e.revision)+'</p>'+versionsFor(e)+'</details>');
  if(e.pdb.length)details3D(e.pdb[0]);
 }
 
@@ -116,6 +116,11 @@ function csvTopics(sections,filter=()=>true){
 }
 
 function save(type){
+ if(type==='afdb'||type==='afdb-gaps'){
+  const filename='AbDepo_'+v+'_'+type+tr('_zh','_en')+'.csv';
+  downloadable(filename,afdbCsv(type==='afdb-gaps'),'text/csv');
+  uiNotice(tr('已生成 ','Downloaded ')+filename);return;
+ }
  const content=type==='focus17'?csvTopics([DB.materials],r=>r.focus):type==='mechanisms17'?csvTopics([sectionById('recheck')],r=>r.area==='反应机制'):type==='materials'?csvTopics([DB.materials]):type==='recheck'?csvTopics([sectionById('recheck')]):type==='audit'?csvAudit():type==='selection'?csvTopics([sectionById(state.topic)],r=>topicFind(sectionById(state.topic),r)):type==='topics'?csvTopics(DB.sections):type==='json'?JSON.stringify(DB,null,2):type==='papers'?csvPapers():type==='review'?csvReview():csvEntries(type==='experimental'?experiments:type==='export'?result:type==='predictions'?predictions:all);
  const filename={focus17:'AbDepo_v1.7_三篇重点原文.csv',mechanisms17:'AbDepo_v1.7_13项机制复核.csv',materials:'AbDepo_v1.7_全文与补充材料.csv',recheck:'AbDepo_v1.7_15项复核.csv',audit:'AbDepo_v1.7_证据缺口核查.csv',topics:'AbDepo_topics.csv',selection:'AbDepo_'+state.topic+'_results.csv',experimental:'AbDepo_experimental.csv',review:'AbDepo_review.csv',predictions:'AbDepo_predictions.csv',csv:'AbDepo_evidence.csv',papers:'AbDepo_references.csv',export:'AbDepo_results.csv',json:'AbDepo.json'}[type];
   downloadable(filename,content,type==='json'?'application/json':'text/csv');

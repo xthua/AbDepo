@@ -89,6 +89,62 @@ function citationPage(){
 }
 
 const filesList=items=>'<ul class="files">'+items.map(([k,label,summary])=>'<li><div><b>'+label+'</b><small>'+summary+'</small></div><button type="button" data-download="'+k+'" aria-label="'+esc(label)+' '+(k==='json'?'JSON':'CSV')+'">'+icon('download',16)+(k==='json'?'JSON':'CSV')+'</button></li>').join('')+'</ul>';
+// External model references are independent of the original literature annotations.
+const afdbStatus={
+ linked:tr('已关联','Linked'),
+ missing:tr('未检出匹配','No match found'),
+ partial:tr('缺少全长对照','Full-length check unavailable'),
+ unresolved:tr('蛋白身份待核','Protein identity unresolved'),
+ retry:tr('接口待复查','Service retry needed'),
+ conflict:tr('来源信息冲突','Conflicting source data')
+};
+const afdbRow=e=>isPred(e)?window.AF_AUDIT?.rows?.[e.id]:undefined;
+const afdbURL=m=>'https://alphafold.ebi.ac.uk/entry/'+encodeURIComponent(m.id);
+const afdbText=t=>typeof t==='string'?t:tr(t?.zh,t?.en)||'';
+function afdbLinks(r,compact=false){
+ if(r?.status!=='linked')return '';
+ return r.models.map((m,i)=>compact?linkOut(afdbURL(m),'AFDB'+(r.models.length>1?' '+(i+1):'')):linkOut(afdbURL(m),m.id)+' · '+esc(m.provider)+
+   (m.version?' · '+tr('条目版本 ','Entry version ')+'v'+esc(m.version):'')+'<br>'+esc(m.method)).join('<br>');
+}
+function afdbView(e){
+ const r=afdbRow(e);if(!r)return '';
+ const linked=r.status==='linked',src=afdbText(r.source);
+ const reference=r.doi?linkOut('https://doi.org/'+r.doi,src||r.doi):esc(src);
+ return '<section class="afdb" data-native><h3>AlphaFold DB</h3>'+
+  (linked?'<div>'+afdbLinks(r)+'</div>':'<strong>'+afdbStatus[r.status]+'</strong>')+
+  '<p class="reference">'+esc(afdbText(r.reason))+'</p>'+
+  (linked?'<p class="reference">'+tr('计算模型不能证明酶活性或底物特异性。','A predicted structure cannot establish enzyme activity or substrate specificity.')+'</p>':'')+
+  (reference?'<p class="reference">'+tr('核查出处　','Reference · ')+reference+'</p>':'')+'</section>';
+}
+function afdbRecords(){
+ return predictions.map(e=>[e,afdbRow(e)]).filter(([,r])=>r);
+}
+function afdbDownloads(){
+ const rows=afdbRecords();if(!rows.length)return '';
+ const count=status=>rows.filter(([,r])=>r.status===status).length;
+ const gaps=rows.length-count('linked');
+ const models=new Set(rows.flatMap(([,r])=>r.models.map(m=>m.id))).size;
+ const tally=Object.entries(afdbStatus).filter(([s])=>count(s)).map(([s,t])=>t+' '+count(s)).join(' · ');
+ return h2(tr('AlphaFold DB 结构核查','AlphaFold DB coverage'))+
+  pText(tr('已核查 '+rows.length+' 条文献预测记录。'+count('linked')+' 条关联到 '+models+' 个不同的计算模型，另有 '+gaps+' 条待补。','Checked '+rows.length+' published predictions. '+count('linked')+' records link to '+models+' distinct models. '+gaps+' remain unlinked.'))+
+  fine(tally)+
+  filesList([
+   ['afdb',tr('AlphaFold DB 逐条核查表','AlphaFold DB audit'),tr('含核查出处、匹配结果及已确认的结构链接。','Sources, match status and verified model links.')],
+   ['afdb-gaps',tr('AlphaFold DB 缺口清单','AlphaFold DB gaps'),tr(gaps+' 条尚未关联的记录及原因。',gaps+' records without a verified link, with reasons.')]
+  ])+fine(tr('依据文献、UniParc 与 AlphaFold DB 核对完整序列。相同序列可共用模型。未检出仅限本次核查，不代表没有公开结构。','Full-length matches were checked against the literature, UniParc and AlphaFold DB. Identical sequences may share a model. A missing match is limited to this review.'))+
+  fine(linkOut('https://alphafold.ebi.ac.uk/','AlphaFold DB')+' · '+linkOut('https://doi.org/10.1093/nar/gkae1119','BFVD')+' · '+linkOut('https://www.ebi.ac.uk/training/online/courses/uniprot-quick-tour/the-uniprot-databases/uniparc/','UniParc'));
+}
+function afdbCsv(gapsOnly){
+ const header=tr('记录ID|蛋白名称|核查状态|核查说明|文献位置|文献DOI|检索依据|模型ID|数据提供方|条目版本|建模方法|AlphaFold DB 链接|AbDepo 条目',
+  'Record ID|Protein name|Status|Explanation|Source location|DOI|Lookup|Model ID|Provider|Entry version|Method|AlphaFold DB link|AbDepo record').split('|');
+ const rows=afdbRecords().filter(([,r])=>!gapsOnly||r.status!=='linked').map(([e,r])=>{
+  const models=r.status==='linked'?r.models:[];
+  const column=fn=>models.map(fn).join(' | ');
+  return [e.id,e.name,afdbStatus[r.status],afdbText(r.reason),afdbText(r.source),r.doi,afdbText(r.lookup),
+   column(m=>m.id),column(m=>m.provider),column(m=>m.version),column(m=>m.method),column(afdbURL),recordURL(e)];
+ });
+ return rowsToCsv([header,...rows]);
+}
 function downloadsPage(){
  const n=experiments.reduce((sum,e)=>sum+e.targets.length,0);
  return pText(tr('目录共 '+all.length+' 条。实验组 '+experiments.length+' 条记录对应 '+n+' 行证据，预测组 '+predictions.length+' 条。CSV 使用 UTF-8 编码，保留中文字段和核查说明。','The catalogue has '+all.length+' records. The '+experiments.length+' experimental records span '+n+' evidence rows, alongside '+predictions.length+' predictions. UTF-8 CSV files retain Chinese field names and curation notes.'))+
@@ -101,6 +157,7 @@ function downloadsPage(){
  ])+
  pText(fileBtn('fields',tr('中英文字段对照表 · CSV','Chinese–English field key · CSV')))+
  fine(tr('如需筛选结果，在目录中选择条件后点击“导出 CSV”。','For a filtered subset, use Export CSV in the catalogue.'))+
+ afdbDownloads()+
  '<details class="auditFiles"><summary>'+tr('专题与核查表','Topic and review files')+'</summary>'+
  filesList([
  ['audit',tr('逐条核查表','Record audit'),tr('每条记录一行。','One row per record.')],

@@ -10,13 +10,15 @@ function nameList(data,field){return uniq(evidenceRows(data).map(i=>i[field])).m
 function entryRow(e){
  const rows=evidenceRows(e),ev=uniq(rows.map(t=>t.evidence)),pdb=e.pdb;
  const method=pdb.length?'PDB '+pdb[0]+(pdb.length>1?' +'+(pdb.length-1):''):(modelMap.get(e.id)||e.structure);
+ const af=afdbLinks(afdbRow(e),true);
+ const annotation=af&&method==='尚未整理'?af:compact(method)+(af?'<br>'+af:'');
  const source=rows[0].ref;
  const tone=isPred(e)?'pending':'reported';
  return '<tr data-record="'+e.id+'" class="'+tone+'">'+
  '<td><button class="pick" data-open="'+e.id+'">'+esc(e.name)+'</button><small>'+esc(e.id)+'</small></td>'+
  '<td data-col="K 型">'+nameList(e,'k')+'</td><td data-col="KL">'+nameList(e,'kl')+'</td>'+
  '<td data-col="功能证据"><span class="evtype">'+(isPred(e)?'预测':'实验')+'</span>'+ev.map(u=>'<span class="method">'+esc(u)+'</span>').join('、')+'</td>'+
- '<td data-col="结构">'+(pdb.length?'<a target="_blank" rel="noopener" href="https://www.rcsb.org/structure/'+pdb[0]+'">'+esc(method)+'</a>':compact(method))+'</td>'+
+  '<td data-col="结构">'+(pdb.length?'<a target="_blank" rel="noopener" href="https://www.rcsb.org/structure/'+pdb[0]+'">'+esc(method)+'</a>':annotation)+'</td>'+
  '<td data-col="文献">'+doi(source,refText(source))+'</td></tr>';
 }
 function table(rows){
@@ -41,13 +43,14 @@ function showEntry(id){
  const idBtn='<button class="entryMore" data-open="'+e.id+'">查看详情</button>';
  const figure=!c?'':'<figure><div class="figure"><canvas width="960" height="555" tabindex="0" aria-label="'+c+' 丝带图，可拖动或用方向键旋转"></canvas><button class="iconbtn" data-open="'+e.id+'" aria-label="放大结构图" title="放大结构图">'+icon('expand',16)+'</button></div><figcaption><a target="_blank" rel="noopener" href="https://www.rcsb.org/structure/'+c+'">PDB '+c+'</a><span>X 射线晶体学　'+esc(DB.pdb[c])+' Å</span></figcaption></figure>';
  const ref=(k,txt)=>doi(k,refText(k))+(txt?'，'+esc(txt):'');
- const refs=uniq(e.targets.map(t=>t.ref)), methods=modelMap.get(e.id);
+  const refs=uniq(e.targets.map(t=>t.ref)), methods=modelMap.get(e.id),af=afdbLinks(afdbRow(e),true);
  const txt=p?'<h3>预测依据</h3><p>'+esc(p.evidence)+'。'+esc(p.testStatus)+'。</p><p class="ednote">分型依据来自噬菌体或宿主，尚不能确认该蛋白的底物。</p><p>'+ref(p.ref,p.location)+'</p>':
  '<h3>实验记录</h3>'+e.targets.map(t=>'<div class="experiment"><b>'+esc([t.k,t.kl].filter(Boolean).join(' / ')||'分型待核')+'</b><span>'+compact(t.evidence)+'</span><p>'+ref(t.ref,t.location)+'</p></div>').join('');
  const item=(t,v)=>v?'<dt>'+t+'</dt><dd>'+esc(v)+'</dd>':'';
  box.innerHTML='<div class="extractTop"><span>'+e.id+'</span>'+idBtn+'</div><h2>'+esc(e.name)+'</h2>'+
  '<div class="origin">'+esc(e.form||'蛋白')+'　·　'+esc(e.phage)+'</div>'+figure+
- '<dl>'+item('功能证据',e.status)+item('酶学分类',e.kind)+(!c?item('结构依据',methods||e.structure):'')+item(e.fold?'折叠':'结构域',e.fold||e.domain.join('、'))+'</dl>'+txt+
+  '<dl>'+item('功能证据',e.status)+item('酶学分类',e.kind)+(!c?item(af?tr('文献结构依据','Literature evidence'):'结构依据',methods||e.structure):'')+
+  (af?'<dt>'+tr('预测结构','Predicted structure')+'</dt><dd>'+af+'</dd>':'')+item(e.fold?'折叠':'结构域',e.fold||e.domain.join('、'))+'</dl>'+txt+
  (e.identity?'<p class="ednote">'+esc(e.identity)+'</p>':'');
  if(c)miniControls=protein.viewer(box.querySelector('canvas'),c);
 }
