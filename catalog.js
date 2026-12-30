@@ -11,14 +11,15 @@ function entryRow(e){
  const rows=evidenceRows(e),ev=uniq(rows.map(t=>t.evidence)),pdb=e.pdb;
  const method=pdb.length?'PDB '+pdb[0]+(pdb.length>1?' +'+(pdb.length-1):''):(modelMap.get(e.id)||e.structure);
  const af=afdbLinks(afdbRow(e),true);
- const annotation=af&&method==='尚未整理'?af:compact(method)+(af?'<br>'+af:'');
+ const server=afServer.badgeFor(e);
+ const annotation=(af||server)&&method==='尚未整理'?af:compact(method)+(af?'<br>'+af:'');
  const source=rows[0].ref;
  const tone=isPred(e)?'pending':'reported';
  return '<tr data-record="'+e.id+'" class="'+tone+'">'+
  '<td><button class="pick" data-open="'+e.id+'">'+esc(e.name)+'</button><small>'+esc(e.id)+'</small></td>'+
  '<td data-col="K 型">'+nameList(e,'k')+'</td><td data-col="KL">'+nameList(e,'kl')+'</td>'+
  '<td data-col="功能证据"><span class="evtype">'+(isPred(e)?'预测':'实验')+'</span>'+ev.map(u=>'<span class="method">'+esc(u)+'</span>').join('、')+'</td>'+
-  '<td data-col="结构">'+(pdb.length?'<a target="_blank" rel="noopener" href="https://www.rcsb.org/structure/'+pdb[0]+'">'+esc(method)+'</a>':annotation)+'</td>'+
+  '<td data-col="结构">'+(pdb.length?'<a target="_blank" rel="noopener" href="https://www.rcsb.org/structure/'+pdb[0]+'">'+esc(method)+'</a>':annotation)+server+'</td>'+
  '<td data-col="文献">'+doi(source,refText(source))+'</td></tr>';
 }
 function table(rows){
@@ -49,8 +50,8 @@ function showEntry(id){
  const item=(t,v)=>v?'<dt>'+t+'</dt><dd>'+esc(v)+'</dd>':'';
  box.innerHTML='<div class="extractTop"><span>'+e.id+'</span>'+idBtn+'</div><h2>'+esc(e.name)+'</h2>'+
  '<div class="origin">'+esc(e.form||'蛋白')+'　·　'+esc(e.phage)+'</div>'+figure+
-  '<dl>'+item('功能证据',e.status)+item('酶学分类',e.kind)+(!c?item(af?tr('文献结构依据','Literature evidence'):'结构依据',methods||e.structure):'')+
-  (af?'<dt>'+tr('预测结构','Predicted structure')+'</dt><dd>'+af+'</dd>':'')+item(e.fold?'折叠':'结构域',e.fold||e.domain.join('、'))+'</dl>'+txt+
+  '<dl>'+item('功能证据',e.status)+item('酶学分类',e.kind)+(!c?item((af||afServer.lookup(e))?tr('文献结构依据','Literature evidence'):'结构依据',methods||e.structure):'')+
+  (af?'<dt>'+tr('预测结构','Predicted structure')+'</dt><dd>'+af+'</dd>':'')+afServer.preview(e)+item(e.fold?'折叠':'结构域',e.fold||e.domain.join('、'))+'</dl>'+txt+
  (e.identity?'<p class="ednote">'+esc(e.identity)+'</p>':'');
  if(c)miniControls=protein.viewer(box.querySelector('canvas'),c);
 }

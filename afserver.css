@@ -1,0 +1,63 @@
+/* AlphaFold Server summaries. Scoped to avoid changing the literature catalogue. */
+.afs-index, .afs-detail {font-variant-numeric:tabular-nums}
+.afs-top, .afs-control, .afs-facts {
+ display:flex; align-items:center; flex-wrap:wrap; gap:.6rem 1rem;
+}
+.afs-top, .afs-control {justify-content:space-between}
+.afs-top {margin:0 0 1rem}
+.afs-top strong {font-size:1.08rem; font-weight:580}
+.doc button.afs-export {display:inline-flex; gap:.45rem; font-size:.94rem; align-items:center}
+.afs-notice,.afs-help {font-size:.9rem; line-height:1.55}
+.afs-notice {color:var(--mid); margin-block:.75rem}
+.afs-help summary {color:var(--teal); cursor:pointer; width:fit-content}
+.afs-control {margin:1.3rem 0 .8rem}
+.afs-control label {
+ display:flex; gap:.6rem; align-items:center; flex:1; max-width:25rem; color:var(--muted);
+ min-width:0; padding:.56rem .8rem; border-radius:.75rem; background:var(--light);
+}
+.afs-control label:focus-within {outline:2px solid var(--teal);outline-offset:2px}
+#afs-find {min-width:0; flex:1; color:var(--ink); background:none; border:0; outline:0; font-size:1rem; line-height:1.5}
+#afs-find::placeholder {color:var(--muted)}
+#afs-total {font-size:.9rem; color:var(--mid)}
+.afs-list {margin:0; padding:0; list-style:none}
+.afs-head,.afs-row {
+ display:grid; grid-template-columns:6rem minmax(0,1fr) 5rem 8.2rem; gap:.8rem;
+ align-items:center; padding:.9rem .75rem; font-size:.95rem; line-height:1.52;
+ border-bottom:1px solid var(--line);
+}
+.afs-head {padding-block:.7rem; background:var(--light); color:var(--mid); font-size:.89rem; font-weight:560; border-radius:.75rem .75rem 0 0}
+.afs-row:hover {background:#f8faff}
+.afs-id strong {font-weight:600}
+.afs-id small {display:block; font-size:.82rem; color:var(--muted)}
+.afs-proteins {display:grid; gap:.48rem}
+.afs-protein {display:grid; grid-template-columns:5.15rem minmax(0,1fr); align-items:baseline; width:fit-content; max-width:100%}
+.afs-protein span {font-size:.875rem; color:var(--mid)}
+.afs-score {display:grid; grid-template-columns:2.3rem minmax(0,1fr); align-items:center; gap:.5rem}
+.afs-score meter {width:100%; height:.85rem; border:0; background:none; appearance:none}
+.afs-score meter::-webkit-meter-bar {height:6px; border:0; background:#e6edf5; border-radius:6px}
+.afs-score meter::-webkit-meter-optimum-value {background:#2476c9; border-radius:6px}
+.afs-score meter::-moz-meter-bar {background:#2476c9; border-radius:6px}
+.afs-detail {margin-top:1.55rem; padding:1rem 1.15rem; border-radius:1rem; background:#f3f7fc}
+#panel .afs-detail h3 {margin:0 0 .7rem; color:var(--ink); font-size:1.08rem}
+#panel .afs-detail p {margin:.62rem 0 0; font-size:.9rem; line-height:1.58; color:var(--mid)}
+.afs-facts {font-size:1rem; color:var(--ink)}
+.afs-number {font-weight:630; color:#124e88}
+#ledger .afs-tag {display:block; width:fit-content; padding-block:2px; color:var(--teal); font-size:.875rem; font-weight:500; line-height:1.45; text-align:left; white-space:normal}
+#ledger .afs-tag:hover {text-decoration:underline}
+.afs-sub {display:block; color:var(--teal); font-size:.91rem; margin-top:.25rem}
+@media (max-width:620px) {
+ .afs-row,.afs-head {grid-template-columns:4.8rem 1fr 6.4rem; gap:.35rem .6rem; padding:.82rem .25rem}
+ .afs-head {padding-block:.55rem}
+ .afs-row {grid-template-areas:'id len score' 'proteins proteins proteins'}
+ .afs-id {grid-area:id; font-size:.9rem}
+ .afs-id small {font-size:.8rem}
+ .afs-len {grid-area:len; font-size:.9rem}
+ .afs-score {grid-area:score}
+ .afs-proteins {grid-area:proteins; gap:.36rem; padding:.1rem 0}
+ .afs-head span:nth-child(2) {display:none}
+ .afs-protein {grid-template-columns:5.4rem minmax(0,1fr)}
+ .afs-control {gap:.5rem}
+ .afs-control label {padding:.48rem .62rem; gap:.35rem}
+ .afs-control svg {flex:none}
+ .afs-detail {padding:.95rem}
+}

@@ -77,7 +77,7 @@ function topicPage(out){
  out.innerHTML=(jump?'<div class="reviewBack">'+jump+'</div>':'')+top+'<p class="topicLead">'+esc(s.intro)+'</p>'+msg+focus17+menu+results+(items.length?'<div class="topicList">'+row.map(r=>topicRow(s,r)).join('')+'</div>':noHits())+pager(items.length,size);
 }
 function structureNav(){
- return '<div class="structNav"><b>晶体结构 <span>8</span></b><a class="inlineReview" href="'+topicHref('structure','','结构预测')+'">文献预测模型 <span>32</span></a><a class="inlineReview" href="'+topicHref('structure','','待补')+'">分类待核 <span>1</span></a><a class="inlineReview" href="'+topicHref('structure')+'">全部结构依据</a></div>';
+ return '<div class="structNav"><b>晶体结构 <span>8</span></b><a class="inlineReview" href="#afserver">AlphaFold Server <span>'+afServer.size+'</span></a><a class="inlineReview" href="'+topicHref('structure','','结构预测')+'">文献预测模型 <span>32</span></a><a class="inlineReview" href="'+topicHref('structure','','待补')+'">分类待核 <span>1</span></a><a class="inlineReview" href="'+topicHref('structure')+'">全部结构依据</a></div>';
 }
 function topicFilter(tag){
  state.tag=tag;state.page=1;refresh();

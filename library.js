@@ -7,6 +7,7 @@ const tr=(zh,en)=>english?en:zh;
 const libraryPages={
  about:tr('关于 AbDepo','About AbDepo'),methods:tr('收录说明','Curation'),
  cite:tr('引用数据库','Cite AbDepo'),downloads:tr('下载数据','Downloads'),
+ afserver:tr('AlphaFold Server 单体预测','AlphaFold Server monomers'),
  versions:tr('版本记录','Version history'),feedback:tr('纠错与投稿','Corrections & submissions')
 };
 const v='v'+DB.version;
@@ -27,6 +28,7 @@ function overview(){
  def([
  [tr('当前数据','Data release'),linkTo('versions',v+' · '+DB.date)],
  [tr('解聚酶目录','Catalogue'),linkTo('catalog?group='+encodeURIComponent('实验验证'),tr('实验验证 41 条','41 experimental records'))+'　'+linkTo('catalog?group='+encodeURIComponent('文献预测'),tr('文献预测 92 条','92 published predictions'))],
+ [tr('单体预测','Monomer predictions'),linkTo('afserver',afServer.counts)],
  [tr('文献库','Bibliography'),linkTo('papers',tr('93 条题录','93 references'))+tr('，包括论文、预印本、勘误和背景文献。',', including papers, preprints, corrections and background reading.')],
  [tr('项目维护','Maintenance'),linkOut(repo,'xthua / AbDepo')+' · '+linkTo('feedback')]
  ])+
@@ -153,10 +155,11 @@ function downloadsPage(){
  ['experimental',tr('实验验证','Experimental reports'),tr(n+' 行，含文献出处和分型依据。',n+' rows with literature and typing sources.')],
  ['predictions',tr('文献预测','Published predictions'),tr('保留文献中的注释和测试状态。','Original annotations and test status.')],
  ['papers',tr('文献清单','Bibliography'),tr('含期刊、年份、DOI、PMID 和关联条目。','Journals, years, DOIs, PMIDs and linked entries.')],
- ['json',tr('完整数据','Full dataset'),tr('含目录、文献、专题和修订记录。','Catalogue, references, topics and revision history.')]
+ ['json',tr('主库数据','Base catalogue'),tr('含目录、文献、专题和修订记录。','Catalogue, references, topics and revision history.')]
  ])+
  pText(fileBtn('fields',tr('中英文字段对照表 · CSV','Chinese–English field key · CSV')))+
  fine(tr('如需筛选结果，在目录中选择条件后点击“导出 CSV”。','For a filtered subset, use Export CSV in the catalogue.'))+
+ afServer.downloadSection()+
  afdbDownloads()+
  '<details class="auditFiles"><summary>'+tr('专题与核查表','Topic and review files')+'</summary>'+
  filesList([
@@ -175,7 +178,8 @@ function downloadsPage(){
 }
 
 function versionsPage(){
- return pText(tr('各版索引保留当时的名称和编号，含来源、证据分组、PDB 编号和文献 DOI。旧版仅提供索引，完整数据见当前版本。','Release indexes preserve historical names and IDs, source, evidence group, PDB identifiers and reference DOIs. Only the current release includes the full dataset.'))+
+ return pText(linkTo('afserver',afServer.label)+' · '+esc(afServer.reviewed)+' · '+afServer.counts)+
+ pText(tr('各版索引保留当时的名称和编号，含来源、证据分组、PDB 编号和文献 DOI。旧版仅提供索引，完整数据见当前版本。','Release indexes preserve historical names and IDs, source, evidence group, PDB identifiers and reference DOIs. Only the current release includes the full dataset.'))+
  '<div class="releaseList">'+versions.map(item=>{
  const current=item.version===DB.version,old=archives[item.version];
  const n=current?all.length:old.records.length,refs=current?Object.keys(papers).length:old.references;
@@ -209,10 +213,10 @@ function feedbackPage(){
  pText(linkOut(repo+'/issues',tr('查看已有反馈','Browse existing issues')));
 }
 function drawLibrary(section){
- const pages={about:overview,methods:curationPage,cite:citationPage,downloads:downloadsPage,versions:versionsPage,feedback:feedbackPage};
+ const pages={about:overview,methods:curationPage,cite:citationPage,downloads:downloadsPage,afserver:afServer.page,versions:versionsPage,feedback:feedbackPage};
  document.title=libraryPages[section]+' · AbDepo';
  main.dataset.page=section;
  main.innerHTML='<div class="docLayout" data-native><aside class="docLinks" aria-label="'+tr('数据库信息','Database information')+'">'+
- Object.entries(libraryPages).map(([k,t])=>'<a href="#'+k+'"'+(section===k?' aria-current="page"':'')+'>'+t+'</a>').join('')+
+ Object.entries(libraryPages).map(([k,t])=>'<a href="#'+k+'"'+(section===k?' aria-current="page"':'')+'>'+(k==='afserver'?'AlphaFold Server':t)+'</a>').join('')+
  '</aside><article class="doc"><h1>'+libraryPages[section]+'</h1>'+pages[section]()+'</article></div>';
 }

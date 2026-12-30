@@ -108,13 +108,14 @@ function findRows(){
  const af=afNumber(state.q),terms=af?[]:normalizeQuery(state.q).split(/\s+/).filter(Boolean);
  const hits=[];
  for(const e of all){
-  if(tab==='structures'&&!e.pdb.length)continue; if(af&&!afMatch(modelMap.get(e.id),af))continue;
+  if(tab==='structures'&&!e.pdb.length)continue; if(af&&!afMatch(modelMap.get(e.id),af)&&!(af==='3'&&afServer.lookup(e)))continue;
   if(state.fold&&![e.fold,e.structure,e.form,...e.domain].includes(state.fold)&&!(state.fold==='含 β-螺旋'&&e.fold.includes('β-螺旋')))continue;
-  const text=simplify([...translatedTerms(e),e.name,e.aliases,e.id,e.phage,...e.pdb,e.status,e.mechanismReview?.source,e.structureCheck?.method,e.structureCheck?.location,e.prediction?.testStatus,e.fold,e.form,e.structure,e.kind,...e.domain,'本版'+e.revision,e.identity,...e.refs.flatMap(k=>[papers[k].doi,papers[k].pmid])].join('|'));
+  const text=simplify([...translatedTerms(e),afServer.lookup(e)?.seq,afServer.lookup(e)?'AlphaFold Server|AF3|AlphaFold 3':'',e.name,e.aliases,e.id,e.phage,...e.pdb,e.status,e.mechanismReview?.source,e.structureCheck?.method,e.structureCheck?.location,e.prediction?.testStatus,e.fold,e.form,e.structure,e.kind,...e.domain,'本版'+e.revision,e.identity,...e.refs.flatMap(k=>[papers[k].doi,papers[k].pmid])].join('|'));
   const targets=evidenceRows(e).filter(t=>{
    if(state.cap&&t.k!==state.cap&&t.kl!==state.cap)return false;
    if(state.level&&state.level!==t.evidence)return false;
    return terms.every(term=>{
+     if(/^SEQ\d{3}$/i.test(term))return afServer.lookup(e)?.seq===term.toUpperCase();
      if(/^AB[DP]\d{4}$/i.test(term))return e.id===term.toUpperCase();
      if(/^kl?\d+(?:-?v\d*)?$/i.test(term))return [t.k,t.kl].some(v=>canonicalType(v)===canonicalType(term));
      return text.includes(simplify(term))||simplify(t.strain+'|'+t.evidence+'|'+(words[t.evidence]||'')).includes(simplify(term));
@@ -213,8 +214,10 @@ function structureLine(e){
 
 
 function card(e){
+ const server=afServer.lookup(e),structure=server&&e.structure==='尚未整理'?'':e.structure;
  const img=e.pdb.length?'<img alt="'+e.pdb[0]+' 丝带图" src="'+protein.pic(e.pdb[0])+'"><span class="tag">'+icon('cube',16)+e.pdb.join(' · ')+'</span>':icon('helix',42);
- return '<article class="tile '+(isPred(e)?'candidate':'assayed')+'" data-open="'+e.id+'"><div class="photo">'+statusBadge(e)+img+'</div><div class="space"><button class="ename" data-open="'+e.id+'">'+esc(e.name)+'</button><span class="muted">'+e.id+'</span></div>'+labels([...types([e],'k'),...types([e],'kl')])+'<p>'+esc(e.phage)+' · '+(e.fold||e.form)+'</p><p>'+(isPred(e)?e.prediction.evidence+' · ':'')+e.structure+(e.pdb.length?' · '+DB.pdb[e.pdb[0]]+' Å':'')+'</p></article>';
+ return '<article class="tile '+(isPred(e)?'candidate':'assayed')+'" data-open="'+e.id+'"><div class="photo">'+statusBadge(e)+img+'</div><div class="space"><button class="ename" data-open="'+e.id+'">'+esc(e.name)+'</button><span class="muted">'+e.id+'</span></div>'+labels([...types([e],'k'),...types([e],'kl')])+'<p>'+esc(e.phage)+' · '+(e.fold||e.form)+'</p><p>'+(isPred(e)?e.prediction.evidence+(structure?' · ':''):'')+structure+(e.pdb.length?' · '+DB.pdb[e.pdb[0]]+' Å':'')+
+  (server?'<span class="afs-sub">AlphaFold Server · '+esc(server.seq)+'</span>':'')+'</p></article>';
 }
 function capsulePage(out){
  const q=canonicalType(state.q);

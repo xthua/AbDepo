@@ -21,6 +21,16 @@ Published protein accessions were reconciled against source metadata, current an
 
 Of the 74 remaining records, 57 had no verified full-length match in this review, nine lacked an archive mapping for comparison, six lacked a unique protein identification, one had conflicting source metadata and one needs a service retry. These results describe the search and may change as external indexes are updated.
 
+## AlphaFold Server monomer summaries
+
+The [monomer index](https://xthua.github.io/AbDepo/#afserver) adds 31 top-ranked predictions to 39 existing records. Each SEQ appears once. Several ABP identifiers can share that result. The SEQ006 entry reuses a monomer prediction with an identical full-length sequence and copy count. Search by SEQ or ABP in the catalogue, or use the index to export one row per prediction in English or Chinese.
+
+The summaries were reviewed on 2026-12-30 using the batch mapping and the AlphaFold Server result pages. The input lengths and copy counts refer to the submitted constructs. The pTM values retain the precision displayed for the top-ranked model. No scores were recalculated. No input sequences, private result links, coordinates or archives are distributed. The separate [summary dataset](./afserver-data.js) leaves the v1.7 literature catalogue and AlphaFold DB audit unchanged. These predictions cannot establish biological assembly, enzyme activity or substrate specificity.
+
+**Non-commercial use only. The model summaries are subject to the [AlphaFold Server Output Terms of Use](https://alphafoldserver.com/output-terms).** See the [usage notice](./Legally%20Binding%20Terms%20of%20Use.txt).
+
+Method reference · Abramson J et al. [Accurate structure of biomolecular interactions with AlphaFold 3](https://doi.org/10.1038/s41586-024-07487-w). Nature (2024).
+
 ## Citation
 
 AbDepo. *Acinetobacter baumannii* Capsule Depolymerase Database [database]. Version 1.7. 2026-12-22. https://xthua.github.io/AbDepo/
