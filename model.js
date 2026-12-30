@@ -234,7 +234,7 @@ const protein = (() => {
   }
   // Use a separate key for each mounted AlphaFold Server trace.
   function registerTrace(code,points){
-    if(!/^AFS-SEQ[0-9]{3}$/.test(code))throw Error('Invalid trace key');
+    if(!/^AFS-SEQ[0-9]{3}(-preview)?$/.test(code))throw Error('Invalid trace key');
     function clear(){
       cache.delete(code);
       for(const n of [1,4])geometry.delete(code+':'+n);

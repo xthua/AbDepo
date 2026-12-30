@@ -77,10 +77,10 @@
 .af-local{background:#f1f6fb;padding:1rem;margin-top:1rem;border-radius:9px;color:#244661;font-size:.95rem}
 .af-local input{display:block;margin-top:.7rem;max-width:100%;font-size:.93rem}
 .af-local input::file-selector-button{border:1px solid #c1d7e8;background:white;color:#195983;border-radius:7px;padding:.45rem .7rem;cursor:pointer}
-#af-msg:not(:empty){font-size:.92rem;line-height:1.57;color:var(--mid);margin-top:.55rem}
+.af-msg:not(:empty){font-size:.92rem;line-height:1.57;color:var(--mid);margin-top:.55rem}
 .af-canvas{margin-top:.5rem;display:grid;place-items:center;border:1px solid #e2ebf0;background:radial-gradient(ellipse at center,#fff 40%,#f6fafd);border-radius:10px}
-#af-model{width:100%;height:auto;aspect-ratio:27/17;display:block;cursor:grab}
-#af-model:active{cursor:grabbing}
+.af-model{width:100%;height:auto;aspect-ratio:27/17;display:block;cursor:grab}
+.af-model:active{cursor:grabbing}
 .af-scale{padding:.7rem 0;font-size:.845rem;color:#405773;gap:.4rem .9rem}
 .af-scale span{gap:.28rem}
 .af-scale span:before{content:"";width:.74rem;height:.74rem;border-radius:3px;background:#0150c7}
@@ -111,4 +111,27 @@
  .af-buttons button{min-width:30px;padding:.3rem}
  .af-stage .af-scale{gap:.35rem .6rem}
  .af-scale b{flex-basis:100%}
+}
+
+/* The same structure is available on the record sheet and in the monomer index. */
+#ledger .afs-tag .af-state{display:block;font-size:.8rem;font-weight:400;color:var(--mid);line-height:1.35;margin-top:2px}
+.af-local{padding:0;background:transparent}
+.af-local small{font-size:.83rem}
+.af-drop{padding:1rem;border:1px dashed #adcad9;background:#f4f9fc;border-radius:10px;overflow-wrap:anywhere}
+.af-drop.af-over,.af-drop:focus-within{border-color:#08756b;background:#eaf8f5}
+.af-drop strong{font-size:.94rem;font-weight:600}
+.af-drop label{display:block;cursor:pointer;margin:.28rem 0 0;font-size:.9rem}
+.af-local input{width:100%;min-width:0}
+#panel .afs-detail .af-stage{padding:clamp(11px,2.5vw,16px);margin:.8rem 0;box-shadow:none;border-color:#d6e3ef}
+.afs-detail .af-stage .af-bar strong{font-weight:560}
+#panel .af-stage .af-buttons button,.doc .af-stage .af-buttons button{padding:.35rem .5rem;color:#145488;border:1px solid #d0e0ec}
+.af-thumb figcaption{gap:.4rem;font-size:.8rem}
+.af-canvas,.af-model{min-width:0}
+.af-msg{overflow-wrap:anywhere}
+@media(max-width:480px){
+  #panel .afs-detail{padding:.8rem}
+  .af-stage .af-bar{gap:.4rem}
+  .af-stage .af-scale{font-size:.8rem}
+  .af-drop{padding:.72rem}
+  .af-stage .af-buttons{row-gap:6px}
 }

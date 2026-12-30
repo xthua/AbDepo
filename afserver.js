@@ -34,11 +34,13 @@ const afServer = (() => {
  function badgeFor(e) {
    const m=lookup(e);
    return m ? '<button class="afs-tag" type="button" data-open="'+esc(e.id)+'" aria-label="'+
-    esc(tr('查看单体预测 ','View monomer prediction ')+e.id)+'">AF3 · '+esc(m.seq)+'</button>' : '';
+    esc(tr('查看单体预测 ','View monomer prediction ')+e.id)+'">AF3 · '+esc(m.seq)+
+    '<span class="af-state" data-af-state="'+m.seq+'">'+afView.stateLabel(m)+'</span></button>' : '';
  }
  function preview(e) {
    const m=lookup(e);
-   return m ? '<dt>AlphaFold Server</dt><dd>'+esc(m.seq)+' · '+m.aa+' aa · '+tr('单体','monomer')+'</dd>' : '';
+   return m ? '<dt>AlphaFold Server</dt><dd>'+esc(m.seq)+' · '+m.aa+' aa · '+tr('单体','monomer')+
+     '<br><a href="#afserver?seq='+m.seq+'">'+afView.stateLabel(m)+'</a></dd>' : '';
  }
  function detailView(e) {
    const m=lookup(e);
@@ -49,7 +51,7 @@ const afServer = (() => {
    return '<section class="afs-detail" data-native><h3>'+label+'</h3>'+
       '<div class="afs-facts"><strong>'+esc(m.seq)+'</strong><span>'+m.aa+' aa</span><span>'+
       tr('1 条蛋白链','1 protein chain')+'</span>'+metric(m)+'</div>'+
-      afView.links(m)+also+reuse+'<p>'+scoreNote+tr('摘要核对日期为 ',' Reviewed on ')+esc(data.reviewed)+tr('。','.')+'</p>'+
+      afView.view(m)+also+reuse+'<p>'+scoreNote+tr('摘要核对日期为 ',' Reviewed on ')+esc(data.reviewed)+tr('。','.')+'</p>'+
       '<p>'+interpretation+'</p><p class="afs-notice">'+termsText()+'</p>'+
       '<p>'+linkTo('afserver',tr('查看全部单体预测','All monomer predictions'))+' · '+linkOut(paper,'Abramson et al., 2024')+'</p></section>';
  }

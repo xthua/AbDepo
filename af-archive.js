@@ -15,7 +15,9 @@ const afArchive = (() => {
  const key=m=>[m.seq,...m.ids].join('_').toLowerCase();
  const alias='b67b798e98f1bd7292b513ed5c3f1434505b8624d722495df678dd257915de58';
  async function match(name){
-   const base=stem(name.replace(/\.zip$/i,''));
+   // Chrome may suffix the outer ZIP after a second download. Member names,
+   // job metadata, scores and the chain are still checked without renaming.
+   const base=stem(name.replace(/(?:\s*\(\d+\))?\.zip$/i,''));
    if(!/\.zip$/i.test(name))return;
    const known=window.ABDEPO_AFS.models;
    return known.find(m=>key(m)===base)||((await digest(base))===alias&&known.find(m=>m.reused&&m.seq==='SEQ006'))||null;

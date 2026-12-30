@@ -1,5 +1,6 @@
 
 function showPanel(title,body){
+ afView.clear(sheet);
  sheet.innerHTML='<div class="paneltop"><h2 id="panelTitle">'+title+'</h2><button class="iconbtn" data-action="close" aria-label="关闭">'+icon('close',22)+'</button></div><div class="sheetbody">'+body+'</div>';
  if(!panel.open)panel.showModal();
  panel.scrollTop=0;
@@ -31,9 +32,15 @@ function detail(id){
   const fields=[['功能证据',e.status],['来源',e.phage],['酶学分类',e.kind],['蛋白形态注释',e.form],['折叠或结构域',e.fold||e.domain.join(' · ')||'未细分'],[afdbRow(e)?tr('文献结构依据','Structure in literature'):'结构依据',e.structure],...e.identity?[['身份核对',e.identity]]:[]];
  const sources=t=>doi(t.ref,cite(t.ref))+' · '+esc(english?translateText(t.location||""):t.location)+(t.locus&&t.locus!==t.ref?tr(' &nbsp;·&nbsp; KL 分型 ',' &nbsp;·&nbsp; KL typing ')+doi(t.locus,cite(t.locus)):'');
  const rows=e.targets.map(t=>'<div class="target"><div class="pills">'+[t.k,t.kl].filter(Boolean).map(badge).join('')+(!t.k&&!t.kl?'分型未核实':'')+'<span>&nbsp;'+esc(t.strain)+'</span><span class="measure" style="margin-left:auto">'+icon('flask',16)+t.evidence+'</span></div><div class="reference">'+sources(t)+(t.typing?'<div class="typing">'+esc(t.typing)+'</div>':'')+'</div></div>').join('');
- const names=[e.proteinTerms.length?'别名与检索词　'+esc(e.proteinTerms.join('、')):'',e.strainTerms.length?'菌株别名　'+esc(e.strainTerms.join('、')):''].filter(Boolean); const props='<div class="fields">'+fields.map(([t,v])=>'<div><small>'+t+'</small>'+esc(v)+'</div>').join('')+'</div>'; const evidence=isPred(e)?predictionEvidence(e):'<h3>实验依据</h3>'+rows; const note=(e.comment||e.panel)?'<div class="note">'+esc(e.comment)+(e.panel?'<br>'+esc(e.panel):'')+'</div>':''; showPanel(esc(e.name)+' <span class="muted">'+e.id+'</span>',recordTools(e)+(names.length?'<p class="reference namesLine">'+names.join('<br>')+'</p>':'')+evidence+note+'<h3>蛋白信息</h3>'+props+afServer.detailView(e)+afdbView(e)+'<div id="modelview"></div>'+entryInsights(e)+annotationView(e)+'<h3>关联文献</h3>'+e.refs.map(k=>source(k)).join('')+'<details class="chronicle"><summary>条目修订</summary><p>相对 v1.1　'+esc(e.revision)+'</p>'+versionsFor(e)+'</details>');
+ const names=[e.proteinTerms.length?'别名与检索词　'+esc(e.proteinTerms.join('、')):'',e.strainTerms.length?'菌株别名　'+esc(e.strainTerms.join('、')):''].filter(Boolean); const props='<div class="fields">'+fields.map(([t,v])=>'<div><small>'+t+'</small>'+esc(v)+'</div>').join('')+'</div>'; const evidence=isPred(e)?predictionEvidence(e):'<h3>实验依据</h3>'+rows; const note=(e.comment||e.panel)?'<div class="note">'+esc(e.comment)+(e.panel?'<br>'+esc(e.panel):'')+'</div>':''; showPanel(esc(e.name)+' <span class="muted">'+e.id+'</span>',recordTools(e)+afServer.detailView(e)+(names.length?'<p class="reference namesLine">'+names.join('<br>')+'</p>':'')+evidence+note+'<h3>蛋白信息</h3>'+props+afdbView(e)+'<div id="modelview"></div>'+entryInsights(e)+annotationView(e)+'<h3>关联文献</h3>'+e.refs.map(k=>source(k)).join('')+'<details class="chronicle"><summary>条目修订</summary><p>相对 v1.1　'+esc(e.revision)+'</p>'+versionsFor(e)+'</details>');
  if(e.pdb.length)details3D(e.pdb[0]);
+ if(afServer.lookup(e))afView.mount(sheet);
 }
+panel.addEventListener('close',()=>{
+ if(panel.open)return;
+ afView.clear(sheet);
+ sheet.querySelector('.afs-detail .af-stage')?.remove();
+});
 
 
 

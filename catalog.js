@@ -42,7 +42,8 @@ function showEntry(id){
  if(!e)return;
  box.hidden=false;
  const idBtn='<button class="entryMore" data-open="'+e.id+'">查看详情</button>';
- const figure=!c?'':'<figure><div class="figure"><canvas width="960" height="555" tabindex="0" aria-label="'+c+' 丝带图，可拖动或用方向键旋转"></canvas><button class="iconbtn" data-open="'+e.id+'" aria-label="放大结构图" title="放大结构图">'+icon('expand',16)+'</button></div><figcaption><a target="_blank" rel="noopener" href="https://www.rcsb.org/structure/'+c+'">PDB '+c+'</a><span>X 射线晶体学　'+esc(DB.pdb[c])+' Å</span></figcaption></figure>';
+ const monomer=afServer.lookup(e);
+ const figure=!c?afView.preview(monomer):'<figure><div class="figure"><canvas width="960" height="555" tabindex="0" aria-label="'+c+' 丝带图，可拖动或用方向键旋转"></canvas><button class="iconbtn" data-open="'+e.id+'" aria-label="放大结构图" title="放大结构图">'+icon('expand',16)+'</button></div><figcaption><a target="_blank" rel="noopener" href="https://www.rcsb.org/structure/'+c+'">PDB '+c+'</a><span>X 射线晶体学　'+esc(DB.pdb[c])+' Å</span></figcaption></figure>';
  const ref=(k,txt)=>doi(k,refText(k))+(txt?'，'+esc(txt):'');
   const refs=uniq(e.targets.map(t=>t.ref)), methods=modelMap.get(e.id),af=afdbLinks(afdbRow(e),true);
  const txt=p?'<h3>预测依据</h3><p>'+esc(p.evidence)+'。'+esc(p.testStatus)+'。</p><p class="ednote">分型依据来自噬菌体或宿主，尚不能确认该蛋白的底物。</p><p>'+ref(p.ref,p.location)+'</p>':
@@ -54,6 +55,7 @@ function showEntry(id){
   (af?'<dt>'+tr('预测结构','Predicted structure')+'</dt><dd>'+af+'</dd>':'')+afServer.preview(e)+item(e.fold?'折叠':'结构域',e.fold||e.domain.join('、'))+'</dl>'+txt+
  (e.identity?'<p class="ednote">'+esc(e.identity)+'</p>':'');
  if(c)miniControls=protein.viewer(box.querySelector('canvas'),c);
+ else if(monomer)miniControls=afView.mountPreview(box,monomer);
 }
 document.addEventListener('click',ev=>{
  if(ev.target.closest('#extract .figure [data-open]'))requestAnimationFrame(()=>$('#modelview')?.scrollIntoView({block:'center'}));
