@@ -219,4 +219,5 @@ function drawLibrary(section){
  main.innerHTML='<div class="docLayout" data-native><aside class="docLinks" aria-label="'+tr('数据库信息','Database information')+'">'+
  Object.entries(libraryPages).map(([k,t])=>'<a href="#'+k+'"'+(section===k?' aria-current="page"':'')+'>'+(k==='afserver'?'AlphaFold Server':t)+'</a>').join('')+
  '</aside><article class="doc"><h1>'+libraryPages[section]+'</h1>'+pages[section]()+'</article></div>';
+ if(section==='afserver')afView.mount();
 }

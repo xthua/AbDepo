@@ -5,7 +5,12 @@ const protein = (() => {
   const palette = [
     [[10,31,93],[21,99,227],[84,171,255],[193,226,255]],
     [[4,54,74],[0,147,161],[42,215,201],[184,251,239]],
-    [[47,28,107],[112,75,209],[169,136,252],[229,215,255]]
+    [[47,28,107],[112,75,209],[169,136,252],[229,215,255]],
+    // Display colours for C-alpha pLDDT, distinct from the chain palette.
+    [[7,34,105],[1,80,199],[18,119,247],[153,210,255]],
+    [[10,92,147],[40,174,226],[110,212,247],[205,246,255]],
+    [[165,123,5],[229,190,21],[255,222,43],[255,244,165]],
+    [[144,53,5],[235,98,10],[255,143,62],[255,202,160]]
   ].map(stops=>Array.from({length:256},(_,i)=>{
     const t=i/85, a=Math.min(2,Math.floor(t));
     return 'rgb('+stops[a].map((v,k)=>Math.round(v+(stops[a+1][k]-v)*(t-a))).join(',')+')';
@@ -41,7 +46,7 @@ const protein = (() => {
           const mix=j=>A[j]*(-f3+2*f2-f)*.5+P[j]*(1.5*f3-2.5*f2+1)+Q[j]*(-1.5*f3+2*f2+.5*f)+B[j]*(f3-f2)*.5;
           let width=P[6]===1?1.62:P[6]===2?1.36:0;
           if(P[6]===1&&Q[6]!==1)width=2.55*(1-f);
-          samples.push([mix(0),mix(1),mix(2),mix(3),mix(4),mix(5),width]);
+          samples.push([mix(0),mix(1),mix(2),mix(3),mix(4),mix(5),width,f<.5?P[7]:Q[7]]);
         }
       }
       return samples;
@@ -81,7 +86,8 @@ const protein = (() => {
             const spec=Math.max(0,(-nx*.21-ny*.28+nz*.936)*scale);
             lit=.37*sun+.20*spec**12;
           }
-          list.push([(prev[2]+z)/2,prev,p,n,lit,broad]);
+          const colour=q[7]==null?n:q[7]>=90?3:q[7]>=70?4:q[7]>=50?5:6;
+          list.push([(prev[2]+z)/2,prev,p,colour,lit,broad]);
         }
         prev=p;
       }
@@ -112,7 +118,7 @@ const protein = (() => {
         ctx.lineTo(q[0]+q[3],q[1]+q[4]);ctx.lineTo(q[0]-q[3],q[1]-q[4]);
         ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.lineWidth=Math.max(.15,1/sc);
       }else{
-        ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineWidth=.78;
+        ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineWidth=ch>=3?1.18:.78;
         if(!fast){
           ctx.strokeStyle=shade(ch,tone-.13);ctx.stroke();
           glints.push([p,q,ch,tone]);continue;
@@ -226,5 +232,16 @@ const protein = (() => {
     schedule();
     return control;
   }
-  return {pic,viewer,draw};
+  // Use a separate key for each mounted AlphaFold Server trace.
+  function registerTrace(code,points){
+    if(!/^AFS-SEQ[0-9]{3}$/.test(code))throw Error('Invalid trace key');
+    function clear(){
+      cache.delete(code);
+      for(const n of [1,4])geometry.delete(code+':'+n);
+    }
+    clear();
+    cache.set(code,[points]);
+    return clear;
+  }
+  return {pic,viewer,draw,registerTrace};
 })();

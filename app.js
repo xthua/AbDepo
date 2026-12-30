@@ -72,6 +72,7 @@ function closeMenus(){
  $$('.menu:not([hidden])').forEach(el=>{el.hidden=true;el.previousElementSibling.setAttribute('aria-expanded','false')});
 }
 function drawPage(){
+ afView.clear();
  endOverview();
  closeNavigation();
  document.body.dataset.section=tab;

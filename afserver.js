@@ -19,7 +19,7 @@ const afServer = (() => {
  const lookup = e => indexed.get(e.id);
  const source = m => m.reused ? tr('复用同一输入的单体结果','Reused identical monomer input')
                               : tr('本批预测','Batch prediction');
- const termsText = () => tr('仅限非商业用途。摘要受 ','Non-commercial use only. Summaries are subject to ')+
+ const termsText = () => tr('仅限非商业用途。摘要及模型受 ','Non-commercial use only. Summaries and models are subject to ')+
     linkOut(terms,tr('AlphaFold Server 输出使用条款','AlphaFold Server Output Terms of Use'))+tr(' 约束。','. ')+
     '<a href="Legally%20Binding%20Terms%20of%20Use.txt" target="_blank" rel="noopener">'+tr('使用声明','Notice')+'</a>';
  const interpretation = tr('pTM 衡量模型整体结构的可信度。单体预测不能证明天然组装形式、酶活性或底物特异性。',
@@ -49,9 +49,9 @@ const afServer = (() => {
    return '<section class="afs-detail" data-native><h3>'+label+'</h3>'+
       '<div class="afs-facts"><strong>'+esc(m.seq)+'</strong><span>'+m.aa+' aa</span><span>'+
       tr('1 条蛋白链','1 protein chain')+'</span>'+metric(m)+'</div>'+
-      also+reuse+'<p>'+scoreNote+tr('摘要核对日期为 ',' Reviewed on ')+esc(data.reviewed)+tr('。','.')+'</p>'+
+      afView.links(m)+also+reuse+'<p>'+scoreNote+tr('摘要核对日期为 ',' Reviewed on ')+esc(data.reviewed)+tr('。','.')+'</p>'+
       '<p>'+interpretation+'</p><p class="afs-notice">'+termsText()+'</p>'+
-      '<p>'+linkTo('afserver',tr('查看全部单体摘要','All monomer summaries'))+' · '+linkOut(paper,'Abramson et al., 2024')+'</p></section>';
+      '<p>'+linkTo('afserver',tr('查看全部单体预测','All monomer predictions'))+' · '+linkOut(paper,'Abramson et al., 2024')+'</p></section>';
  }
  function downloadSection() {
    if(!models.length)return '';
@@ -60,12 +60,12 @@ const afServer = (() => {
     fine(scoreNote)+fine(termsText());
  }
  function csv() {
-   const header=tr('预测编号|条目编号|蛋白名称|长度 (aa)|蛋白拷贝数|预测工具|排名第一的模型 pTM|结果来源|摘要核对日期|AbDepo 条目|使用条款|引文',
-                   'Prediction ID|Record IDs|Proteins|Length (aa)|Protein copies|Prediction tool|Top-ranked pTM|Provenance|Review date|AbDepo records|Terms of use|Citation').split('|');
+   const header=tr('预测编号|条目编号|蛋白名称|长度 (aa)|蛋白拷贝数|预测工具|排名第一的模型 pTM|结果来源|摘要核对日期|AbDepo 条目|使用条款|引文|公开结构 mmCIF',
+                   'Prediction ID|Record IDs|Proteins|Length (aa)|Protein copies|Prediction tool|Top-ranked pTM|Provenance|Review date|AbDepo records|Terms of use|Citation|Published mmCIF').split('|');
    return rowsToCsv([header,...models.map(m=>[
       m.seq,m.ids.join(' | '),m.ids.map(id=>get(id).name).join(' | '),m.aa,1,'AlphaFold Server (AlphaFold 3)',m.ptm,
       source(m),data.reviewed,m.ids.map(id=>recordURL(get(id))).join(' | '),
-      'Non-commercial use only. Use of these summaries is subject to '+terms,paper
+      'Non-commercial use only. Use of these summaries is subject to '+terms,paper,afView.published(m)?portal+afView.filename(m):''
    ])]);
  }
  function row(m) {
@@ -73,13 +73,13 @@ const afServer = (() => {
    const reused=m.reused?'<small title="'+esc(source(m))+'">'+tr('复用单体','Reused')+'</small>':'';
    return '<li class="afs-row" data-seq="'+esc(m.seq)+'"><div class="afs-id"><strong>'+esc(m.seq)+'</strong>'+reused+'</div>'+
     '<div class="afs-proteins">'+labels+'</div><span class="afs-len">'+m.aa+' aa</span>'+
-    '<div class="afs-score"><span>'+esc(m.ptm)+'</span><meter min="0" max="1" value="'+esc(m.ptm)+'" aria-label="'+esc(m.seq)+' pTM"></meter></div></li>';
+    '<div class="afs-score"><span>'+esc(m.ptm)+'</span><meter min="0" max="1" value="'+esc(m.ptm)+'" aria-label="'+esc(m.seq)+' pTM"></meter></div>'+afView.links(m)+'</li>';
  }
  function page() {
    if(!models.length)return pText(tr('摘要暂不可用。','Summaries are unavailable.'));
    const filter=tr('搜索 SEQ、ABP 或蛋白名','SEQ, ABP or protein name');
    return '<div class="afs-index"><div class="afs-top"><strong>'+counts+'</strong>'+csvButton()+'</div>'+
-    '<p>'+scoreNote+tr('同一序列只列一次。点击蛋白名称可查看文献和 AlphaFold DB 核查记录。',
+    afView.summary()+afView.view()+'<p>'+scoreNote+tr('同一序列只列一次。点击蛋白名称可查看文献和 AlphaFold DB 核查记录。',
                         ' Each sequence is listed once. Select a protein to see the literature and the separate AlphaFold DB review.')+'</p>'+
     '<p class="afs-notice">'+termsText()+'</p>'+
     '<details class="afs-help"><summary>'+tr('数据来源与解读','Sources and interpretation')+'</summary>'+
@@ -88,7 +88,7 @@ const afServer = (() => {
     '<p>'+interpretation+'</p><p>'+tr('摘要核对日期 ','Review date ')+esc(data.reviewed)+' · '+linkOut(paper,'Abramson et al., Nature (2024)')+'</p></details>'+
     '<div class="afs-control"><label>'+icon('search',19)+'<input type="search" id="afs-find" placeholder="'+filter+'" aria-label="'+filter+'" autocomplete="off"></label>'+
     '<span id="afs-total" role="status">'+models.length+' / '+models.length+'</span></div>'+
-    '<div class="afs-head"><span>'+tr('预测编号','Model')+'</span><span>'+tr('条目与蛋白','Record and protein')+'</span><span>'+tr('长度','Length')+'</span><span>pTM</span></div>'+
+    '<div class="afs-head"><span>'+tr('预测编号','Model')+'</span><span>'+tr('条目与蛋白','Record and protein')+'</span><span>'+tr('长度','Length')+'</span><span>pTM</span><span>'+tr('结构','Structure')+'</span></div>'+
     '<ul class="afs-list">'+models.map(row).join('')+'</ul><p hidden id="afs-empty">'+tr('没有匹配的预测。','No matching predictions.')+'</p></div>';
  }
  document.addEventListener('input',ev=>{

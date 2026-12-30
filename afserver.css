@@ -61,3 +61,54 @@
  .afs-control svg {flex:none}
  .afs-detail {padding:.95rem}
 }
+
+/* AlphaFold Server structures */
+.af-status{color:#21556c;font-size:.94rem;line-height:1.6;border-left:3px solid #0b8585;padding:.55rem .9rem;background:#f3f8fb;margin:.5rem 0 1rem}
+.af-stage{background:white;border:1px solid #cbdde7;border-radius:15px;box-shadow:0 5px 21px #163b5910;padding:clamp(12px,2vw,20px);margin:16px 0 24px;line-height:1.45}
+.af-stage small{color:var(--mid);display:block;line-height:1.5;margin-top:.65rem}
+.af-facts,.af-related,.af-bar,.af-buttons,.af-actions,.af-pick,.af-scale,.af-scale span{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.af-bar{justify-content:space-between;font-size:.935rem}
+.af-pick{min-width:0;flex:1;flex-wrap:nowrap}
+.af-pick span{flex:none;color:var(--mid)}
+.af-pick select{width:min(100%,25rem);min-width:0;padding:.48rem;border-radius:7px;white-space:nowrap;text-overflow:ellipsis;border:1px solid #c4d6de;background:white}
+.af-facts{gap:.35rem 1rem;font-size:.95rem;margin:.9rem 0 .25rem}
+.af-facts strong{font-size:1.2rem;letter-spacing:.02em;color:var(--ink)}
+.af-related{font-size:.91rem;gap:.25rem 1rem;overflow-wrap:anywhere}
+.af-local{background:#f1f6fb;padding:1rem;margin-top:1rem;border-radius:9px;color:#244661;font-size:.95rem}
+.af-local input{display:block;margin-top:.7rem;max-width:100%;font-size:.93rem}
+.af-local input::file-selector-button{border:1px solid #c1d7e8;background:white;color:#195983;border-radius:7px;padding:.45rem .7rem;cursor:pointer}
+#af-msg:not(:empty){font-size:.92rem;line-height:1.57;color:var(--mid);margin-top:.55rem}
+.af-canvas{margin-top:.5rem;display:grid;place-items:center;border:1px solid #e2ebf0;background:radial-gradient(ellipse at center,#fff 40%,#f6fafd);border-radius:10px}
+#af-model{width:100%;height:auto;aspect-ratio:27/17;display:block;cursor:grab}
+#af-model:active{cursor:grabbing}
+.af-scale{padding:.7rem 0;font-size:.845rem;color:#405773;gap:.4rem .9rem}
+.af-scale span{gap:.28rem}
+.af-scale span:before{content:"";width:.74rem;height:.74rem;border-radius:3px;background:#0150c7}
+.af-scale span:nth-of-type(2):before{background:#37b6eb}
+.af-scale span:nth-of-type(3):before{background:#edc926}
+.af-scale span:nth-of-type(4):before{background:#ed711d}
+.af-buttons{gap:4px}
+.af-buttons button,.af-save,.af-go{display:inline-flex;align-items:center;justify-content:center;gap:.28rem;white-space:nowrap;min-height:35px;border:1px solid #d2dfe8;border-radius:8px;background:#fff;font-size:.9rem;line-height:1.35;padding:.35rem .6rem}
+.af-buttons button{font-size:1.14rem;min-width:36px}
+.af-buttons button:last-child{font-size:.91rem}
+.af-buttons button:hover,.af-go:hover,.af-save:hover{background:#ecf8f7;text-decoration:none}
+.doc .af-go,#panel .af-go{color:#056861;border-color:#bcded8;background:#edf9f6}
+.afs-detail .af-actions{margin-top:.8rem}
+.afs-row .af-actions{gap:.3rem}
+.afs-row .af-save{border:none;padding:.1rem .2rem;font-size:.86rem;background:none}
+.afs-row .af-go{font-size:.86rem;padding:.25rem .48rem}
+@media(min-width:621px){
+ .afs-row,.afs-head{grid-template-columns:4.9rem minmax(0,1fr) 4rem 5.7rem 5.25rem;gap:.75rem}
+ .afs-protein{overflow-wrap:anywhere}
+}
+@media(max-width:620px){
+ .afs-row{grid-template-areas:'id len score' 'proteins proteins proteins' 'file file file'}
+ .afs-row .af-actions{grid-area:file;gap:1rem}
+ .afs-head span:last-child{display:none}
+ .af-pick{flex:1 1 100%}
+ .af-facts{gap:.25rem .7rem}
+ .af-stage .af-buttons{gap:3px}
+ .af-buttons button{min-width:30px;padding:.3rem}
+ .af-stage .af-scale{gap:.35rem .6rem}
+ .af-scale b{flex-basis:100%}
+}

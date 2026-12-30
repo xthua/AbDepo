@@ -21,13 +21,15 @@ Published protein accessions were reconciled against source metadata, current an
 
 Of the 74 remaining records, 57 had no verified full-length match in this review, nine lacked an archive mapping for comparison, six lacked a unique protein identification, one had conflicting source metadata and one needs a service retry. These results describe the search and may change as external indexes are updated.
 
-## AlphaFold Server monomer summaries
+## AlphaFold Server monomers and 3D viewer
 
 The [monomer index](https://xthua.github.io/AbDepo/#afserver) adds 31 top-ranked predictions to 39 existing records. Each SEQ appears once. Several ABP identifiers can share that result. The SEQ006 entry reuses a monomer prediction with an identical full-length sequence and copy count. Search by SEQ or ABP in the catalogue, or use the index to export one row per prediction in English or Chinese.
 
-The summaries were reviewed on 2026-12-30 using the batch mapping and the AlphaFold Server result pages. The input lengths and copy counts refer to the submitted constructs. The pTM values retain the precision displayed for the top-ranked model. No scores were recalculated. No input sequences, private result links, coordinates or archives are distributed. The separate [summary dataset](./afserver-data.js) leaves the v1.7 literature catalogue and AlphaFold DB audit unchanged. These predictions cannot establish biological assembly, enzyme activity or substrate specificity.
+The summaries were reviewed on 2026-12-30 using the batch mapping and the AlphaFold Server result pages. The input lengths and copy counts refer to the submitted constructs. The pTM values retain the precision displayed for the top-ranked model. No scores were recalculated. Original ZIP files, job requests and private result links are excluded from publication. The separate [summary dataset](./afserver-data.js) leaves the v1.7 literature catalogue and AlphaFold DB audit unchanged. These predictions cannot establish biological assembly, enzyme activity or substrate specificity.
 
-**Non-commercial use only. The model summaries are subject to the [AlphaFold Server Output Terms of Use](https://alphafoldserver.com/output-terms).** See the [usage notice](./Legally%20Binding%20Terms%20of%20Use.txt).
+The [model browser](https://xthua.github.io/AbDepo/#afserver?seq=SEQ001) uses a rotatable, interpolated Cα trace coloured by the Cα pLDDT of each residue. Use the arrow keys to rotate, plus and minus to zoom and 0 to reset. The viewer reads full-atom mmCIF exports. Public downloads are shown only for models with a verified file and SHA-256 in the index. A local preview does not imply publication. The [local preparation tool](https://xthua.github.io/AbDepo/prepare.html) checks the top-ranked monomer in the original ZIP and exports atom records and confidence values with a usage notice. It runs in memory without uploading the source files.
+
+**Non-commercial use only. The models and summaries are subject to the [AlphaFold Server Output Terms of Use](https://alphafoldserver.com/output-terms).** See the [usage notice](./Legally%20Binding%20Terms%20of%20Use.txt).
 
 Method reference · Abramson J et al. [Accurate structure of biomolecular interactions with AlphaFold 3](https://doi.org/10.1038/s41586-024-07487-w). Nature (2024).
 

@@ -2,10 +2,11 @@ By using this information, you agree to AlphaFold Server Output Terms of Use fou
 
 https://alphafoldserver.com/output-terms
 
-This notice applies to AlphaFold Server summaries in AbDepo. The summaries
-report the displayed pTM of the top-ranked monomer, with AbDepo identifiers
-and input lengths. No scores have been recalculated. Coordinates and sequences
-are omitted. Non-commercial use only.
+This notice applies to AlphaFold Server models and summaries in AbDepo.
+The summaries report the displayed pTM of the top-ranked monomer, with AbDepo identifiers
+and input lengths. No scores have been recalculated. The mmCIF exports retain
+model atom coordinates and confidence values. Task metadata is omitted.
+Non-commercial use only.
 
 Abramson J et al. Accurate structure of biomolecular interactions with AlphaFold 3.
 Nature (2024). https://doi.org/10.1038/s41586-024-07487-w
