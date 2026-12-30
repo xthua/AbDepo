@@ -23,7 +23,7 @@ Of the 74 remaining records, 57 had no verified full-length match in this review
 
 ## AlphaFold Server monomers and 3D viewer
 
-The [monomer index](https://xthua.github.io/AbDepo/#afserver) adds 31 top-ranked predictions to 39 existing records. Each SEQ appears once. Several ABP identifiers can share that result. The SEQ006 entry reuses a monomer prediction with an identical full-length sequence and copy count. Search by SEQ or ABP in the catalogue, or use the index to export one row per prediction in English or Chinese.
+The [monomer index](https://xthua.github.io/AbDepo/#afserver) links 59 top-ranked predictions to 70 existing records. Each SEQ appears once. Several ABP identifiers can share that result. The SEQ006 entry reuses a monomer prediction with an identical full-length sequence and copy count. Search by SEQ or ABP in the catalogue, or use the index to export one row per prediction in English or Chinese.
 
 The summaries were reviewed on 2026-12-30 using the batch mapping and the AlphaFold Server result pages. The input lengths and copy counts refer to the submitted constructs. The pTM values retain the precision displayed for the top-ranked model. No scores were recalculated. Original ZIP files, job requests and private result links are excluded from publication. The separate [summary dataset](./afserver-data.js) leaves the v1.7 literature catalogue and AlphaFold DB audit unchanged. These predictions cannot establish biological assembly, enzyme activity or substrate specificity.
 
