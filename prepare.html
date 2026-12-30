@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AbDepo · 本地提取排名第一的单体结构</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#162e46;background:#f5f8fc;font:16px/1.65 system-ui,sans-serif}
+main{width:min(990px,94%);margin:3vh auto 7vh}
+nav,section,header{margin:18px 0}nav,.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav b{color:#0d4f95;font-size:20px}nav a{margin-left:auto}
+h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.02em;margin:15px 0 6px}h2{font-size:19px;margin:0}
+a{color:#1459a1}p{margin:6px 0 14px}small,footer{font-size:14px;color:#4d6078}
+section{background:white;border:1px solid #d7e3ee;border-radius:14px;padding:clamp(12px,3vw,26px)}
+label{display:inline-grid;gap:6px;font-size:15px;color:#40536a;max-width:100%}
+button,input::file-selector-button{font:inherit;cursor:pointer;background:#fff;color:#174e8d;border:1px solid #b5c9dc;border-radius:8px;padding:.45em .85em}
+input{max-width:100%}button:hover,input::file-selector-button:hover{background:#e9f3ff}
+#bundle{background:#095fae;color:white;margin-left:auto}button:disabled{opacity:.45;cursor:default}
+#status{font-variant-numeric:tabular-nums;font-weight:600;color:#06675c}
+#issues{color:#a43f02}#rows>div{display:flex;flex-wrap:wrap;gap:9px 14px;align-items:center;border-top:1px solid #deebf5;padding:13px 0}
+#rows span{flex:auto;color:#455c75;font:14px/1.7 system-ui}#rows button{font-size:14px}
+textarea{width:100%;height:45vh;white-space:pre;margin-top:12px;color:#142743;border:1px solid #afc6de;border-radius:6px;padding:12px;font:13px/1.5 monospace}
+#code small{display:block;overflow-wrap:anywhere}
+</style>
+<script defer src="afserver-data.js?v=20261230"></script>
+<script defer src="af-cif.js?v=1"></script>
+<script defer src="af-archive.js?v=1"></script>
+<script defer src="prepare.js?v=1"></script>
+</head>
+<body>
+<main>
+<nav><b>AbDepo</b> 结构整理 <a href="./#afserver">返回单体预测</a></nav>
+<header><h1>在本机提取排名第一的模型</h1>
+<p>适用于 SEQ001–SEQ031 的 AlphaFold Server 单体结果。页面只在此浏览器中解压和核验文件，不上传原始 ZIP。关闭或刷新页面会清空临时结果。</p></header>
+<section>
+<div class="line">
+<label>从下载目录多选 ZIP<input type="file" id="archives" multiple accept=".zip"></label>
+<label>或选择已归档的 outputs 文件夹<input type="file" id="folder" webkitdirectory multiple></label>
+</div>
+<p><small>可分多次添加。仅打开清单内名称匹配的 ZIP。核对第 1 名模型的来源、长度、链数、pTM 和原子记录，若含任务输入则逐位比对。SEQ006 只接受核实过的复用单体。</small></p>
+<div class="line"><span id="status" role="status">已核验 0 / 31</span><button id="bundle" disabled>导出结构包</button></div>
+<div id="issues" role="alert"></div>
+</section>
+<section id="records" hidden><h2>已核验的结构</h2><p><small>导出结构包只包含每个 SEQ 的排名第一模型 mmCIF 和使用声明。文件保留原子坐标和置信度，可还原蛋白序列。任务请求、原 ZIP 和其他排名不会打包。</small></p><div id="rows"></div></section>
+<section hidden id="code"><h2 id="fileTitle"></h2><small id="checksum"></small><textarea id="cif" readonly aria-label="mmCIF 文件内容" spellcheck="false" wrap="off"></textarea></section>
+<footer>仅限非商业用途。使用相关预测结果须遵守 <a href="https://alphafoldserver.com/output-terms" rel="noopener noreferrer" target="_blank">AlphaFold Server 输出使用条款</a>。<br>AlphaFold 3 · Abramson et al., Nature (2024) · <a href="https://doi.org/10.1038/s41586-024-07487-w">10.1038/s41586-024-07487-w</a></footer>
+</main>
+</body>
+</html>
