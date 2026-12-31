@@ -89,11 +89,90 @@ const afView=(()=>{
      return {control,destroy(){control.destroy();forget()}};
    }catch(error){forget();throw error}
  }
+ function cartoon(item,canvas){
+   const fallback=trace(item,canvas), wrap=canvas.parentElement, area=wrap.parentElement;
+   const controls=area.querySelector('.af-buttons'), help=area.querySelector('small');
+   const frame=document.createElement('iframe'), bar=document.createElement('div');
+   frame.title=item.m.seq+' · Mol*';
+   frame.setAttribute('sandbox','allow-scripts');
+   frame.style.cssText='width:100%;height:clamp(340px,55vh,680px);border:0;display:block;background:white';
+   bar.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;font-size:13px';
+   const status=document.createElement('span'), toggle=document.createElement('button'), full=document.createElement('button');
+   for(const btn of [toggle,full]){
+     btn.type='button';
+     btn.style.cssText='cursor:pointer;color:#125894;background:#eff6ff;padding:6px 12px;border:0;border-radius:6px;font:inherit';
+   }
+   status.textContent=tr('正在加载 Mol* · 当前为 Cα 主链','Loading Mol* · Cα trace');
+   full.textContent=tr('全屏','Fullscreen');
+   full.onclick=()=>frame.requestFullscreen?.().catch(()=>{full.disabled=true});
+   bar.append(status,toggle,full);
+   wrap.before(bar,frame);
+   let ready=false, active=false, disposed=false;
+   function show(on){
+     active=on;
+     frame.style.display=on?'block':'none';
+     for(const el of [wrap,controls,help])el.style.display=on?'none':'';
+     toggle.hidden=!ready;
+     full.hidden=!on||!document.fullscreenEnabled;
+     toggle.textContent=on?tr('切换到主链','Cα trace'):'Mol* Cartoon';
+     if(ready)status.textContent=on?'Mol* · Cartoon · pLDDT':tr('Cα 主链','Cα trace');
+   }
+   toggle.onclick=()=>show(!active);
+   show(false);
+   // Keep a measurable viewport while WebGL initializes.
+   frame.style.cssText+=';display:block;position:absolute;left:-20000px;width:'+Math.max(320,wrap.clientWidth)+'px;visibility:hidden';
+   const timer=setTimeout(fail,45000);
+   function fail(){
+     if(disposed||ready)return;
+     frame.remove();
+     window.removeEventListener('message',receive);
+     status.textContent=tr('Mol* 未能加载 · 已保留 Cα 主链','Mol* unavailable · Cα trace');
+   }
+   function receive(e){
+     if(disposed||e.source!==frame.contentWindow||!frame.isConnected)return;
+     if(e.data==='failed'){clearTimeout(timer);fail()}
+     if(e.data==='ready'){
+       clearTimeout(timer);ready=true;
+       frame.style.position='static';frame.style.width='100%';frame.style.visibility='visible';
+       show(true);
+     }
+   }
+   window.addEventListener('message',receive);
+   const chain=item.output.match(/_struct_asym.id ([A-Z])/)[1];
+   const cif=item.output+[
+     'loop_','_ma_qa_metric.id','_ma_qa_metric.name','_ma_qa_metric.type','_ma_qa_metric.mode','1 pLDDT pLDDT local','#',
+     'loop_','_ma_qa_metric_local.ordinal_id','_ma_qa_metric_local.model_id','_ma_qa_metric_local.label_asym_id',
+     '_ma_qa_metric_local.label_seq_id','_ma_qa_metric_local.label_comp_id','_ma_qa_metric_local.metric_id','_ma_qa_metric_local.metric_value',
+     ...item.res.map((r,i)=>[i+1,1,chain,i+1,r.comp,1,r.confidence].join(' ')),'#',''].join('\n');
+   const cdn='https://cdn.jsdelivr.net/npm/molstar@4.18.0/build/viewer/';
+   frame.srcdoc=`<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="${cdn}molstar.css">
+     <style>body{margin:0}#viewer{position:absolute;inset:0}</style><div id="viewer"></div>
+     <script src="${cdn}molstar.js"></script><script>
+     (async()=>{
+       const v=await molstar.Viewer.create('viewer',{layoutIsExpanded:false,layoutShowControls:false,
+        layoutShowSequence:false,layoutShowLog:false,layoutShowLeftPanel:false,viewportShowExpand:false,
+        viewportShowAnimation:false,viewportShowSelectionMode:false,viewportShowSettings:false});
+       const p=v.plugin, b=p.builders.structure;
+       const data=await p.builders.data.rawData({data:${JSON.stringify(cif).replace(/</g,'\\u003c')},label:'${item.m.seq}'});
+       const trajectory=await b.parseTrajectory(data,'mmcif');
+       const model=await b.createModel(trajectory);
+       const structure=await b.createStructure(model,{name:'model',params:{}});
+       const component=await b.tryCreateComponentStatic(structure,'polymer');
+       if(!component||!p.canvas3d)throw Error('No polymer or WebGL');
+       await b.representation.addRepresentation(component,{type:'cartoon',color:'plddt-confidence'});
+       p.canvas3d.requestCameraReset({durationMs:0});
+       parent.postMessage('ready','*');
+     })().catch(()=>parent.postMessage('failed','*'));</script>`;
+   return {control:fallback.control,destroy(){
+     disposed=true;clearTimeout(timer);window.removeEventListener('message',receive);
+     show(false);frame.remove();bar.remove();fallback.destroy();
+   }};
+ }
  function preview(m){
    if(!available(m))return '';
    return '<figure class="af-thumb" data-native><div class="figure" hidden><canvas width="960" height="555" tabindex="0" aria-label="'+
     esc(m.seq+tr(' 可旋转主链',' rotatable backbone'))+'"></canvas></div><figcaption><a href="'+reference(m)+'">'+m.seq+
-    ' · '+tr('单体预测','Monomer')+' ↗</a><span role="status">'+tr('正在核验…','Checking…')+'</span></figcaption></figure>';
+    ' · '+tr('打开 Mol* 丝带图','Open Mol* cartoon')+' ↗</a><span role="status">'+tr('正在核验…','Checking…')+'</span></figcaption></figure>';
  }
  function mountPreview(box,m){
    const thumb=box.querySelector('.af-thumb');
@@ -143,7 +222,7 @@ const afView=(()=>{
        const item=file?await localFile(m,file):await coordinates(m,abort.signal);
        if(current!==revision||!host.isConnected)return;
        area.hidden=false;
-       display=trace(item,canvas);
+       display=published(m)?cartoon(item,canvas):trace(item,canvas);
        if(!published(m)){
          local.set(m.seq,item.output);
          elem('.af-drop').hidden=true;
