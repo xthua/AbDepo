@@ -336,3 +336,70 @@ body[data-section=overview] .footIdentity strong{display:block;margin-bottom:.32
  button:active,.tools a.downAll:active,a.atlasCard:active{scale:1}
  .atlasCard:hover .corner{transform:none}
 }
+
+/* Shell accessibility and narrow-screen polish, December 2026.
+   Presentation only: no data, search, viewer or download behavior changes. */
+.skip {
+  z-index: 1000;
+  inset-inline-start: max(.75rem, env(safe-area-inset-left));
+  padding: .75rem 1rem;
+  color: #062951;
+  background: #fff;
+  border: 2px solid #0066c9;
+  border-radius: .6rem;
+  font-size: 1rem;
+  font-weight: 650;
+  box-shadow: 0 4px 16px #0a294421;
+}
+.skip:focus, .skip:focus-visible { top: .5rem; outline: 3px solid #1682df; outline-offset: 2px; }
+header { border-bottom: 1px solid var(--line); }
+header .logotype:focus-visible, #globalNav a:focus-visible, header .tools :focus-visible {
+  outline: 3px solid #1682df; outline-offset: 2px; border-radius: .25rem;
+}
+#globalNav a.active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; }
+#content:empty::before {
+  display: block;
+  margin: 2rem auto;
+  padding: 1rem 1.25rem;
+  max-width: 36rem;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  color: var(--mid);
+  background: var(--light);
+  content: "页面正在加载。如长时间空白，请刷新。";
+  line-height: 1.6;
+}
+html:lang(en) #content:empty::before { content: "Loading the page. If it remains blank, try refreshing."; }
+footer .wrap { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+.footIdentity, .endlinks > div, .endlinks a { min-width: 0; overflow-wrap: anywhere; }
+footer .endlinks a { text-underline-offset: .22em; }
+footer .endlinks a:focus-visible { outline-offset: 2px; }
+@media (max-width:760px) {
+  header #globalNav, html:lang(en) header #globalNav {
+    max-height: calc(100vh - var(--nav-h));
+    max-height: calc(100svh - var(--nav-h));
+    overscroll-behavior: contain;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  header .tools #language, header .tools .siteLink { min-height: 2.75rem; display: inline-flex; align-items: center; }
+  #menuToggle { min-width: 2.75rem; flex: none; }
+  body[data-section=overview] .endlinks { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.15rem; }
+  body[data-section=overview] .endlinks a { font-size: .875rem; min-height: 2rem; display: inline-flex; align-items: center; }
+}
+@media (max-width:420px) {
+  :root { --nav-h: 6rem; }
+  body { min-width: 0; }
+  header .bar, html:lang(en) header .bar {
+    display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: 2.25rem 3rem;
+    height: var(--nav-h); align-content: center; gap: 0; padding-block: .2rem;
+  }
+  header .logotype { font-size: 1.35rem; width: max-content; }
+  header .tools { margin: 0; justify-content: space-between; gap: .35rem; min-width: 0; }
+  header .tools .downAll, html:lang(en) header .tools .downAll { padding: .46rem .75rem; font-size: .82rem; }
+  #menuToggle { margin-inline-end: 0; }
+}
+@media (forced-colors: active) {
+  header { border-bottom: 1px solid CanvasText; }
+  #globalNav a.active { color: LinkText; text-decoration: underline; }
+  .skip { color: CanvasText; background: Canvas; border: 2px solid CanvasText; box-shadow: none; }
+}
