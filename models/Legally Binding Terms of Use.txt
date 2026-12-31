@@ -1,0 +1,6 @@
+By using this information, you agree to AlphaFold Server Output Terms of Use found at alphafoldserver.com/output-terms
+
+https://alphafoldserver.com/output-terms
+Non-commercial use only. Top-ranked AlphaFold Server monomer prediction.
+AbDepo re-export of the atom coordinates and confidence values. Job metadata omitted.
+Abramson et al., Nature (2024). https://doi.org/10.1038/s41586-024-07487-w
