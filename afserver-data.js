@@ -39,7 +39,7 @@ window.ABDEPO_AFS = {
     {"seq": "SEQ030", "sha256": "72e7f5deb87b9fa2d4ec2074be805961d9bd762f999e5614c9d94b51cc9b05ea", "ids": ["ABP0036"], "aa": 776, "ptm": "0.87"},
     {"seq": "SEQ031", "sha256": "eca16b3dbbd1842c6e0706a169ff6c0c629e84b2797796dc8f5f436f2860a877", "ids": ["ABP0037", "ABP0038"], "aa": 771, "ptm": "0.84"},
     {"seq": "SEQ032", "sha256": "f79edb1df4b22c89e4c933049b67bfbf536614032ecab9c199bac3a90552dd2b", "ids": ["ABP0040"], "aa": 699, "ptm": "0.55"},
-    {"seq": "SEQ033", "ids": ["ABP0041"], "aa": 783, "ptm": "0.69"},
+    {"seq": "SEQ033", "sha256": "2d68e073447da0435c13b1eec5a2b1de67d75be5bcac9a90e9eddf4cb478d2ad", "ids": ["ABP0041"], "aa": 783, "ptm": "0.69"},
     {"seq": "SEQ034", "sha256": "7753cf7da3db5448db7661301e854a84e1ef409ffefa8e08f9aa91c3355008ab", "ids": ["ABP0042"], "aa": 815, "ptm": "0.74"},
     {"seq": "SEQ035", "sha256": "11b73531a35c1b974bd95671ccfe4230faf17d8a5808408e4d5bf4c7f4b95e67", "ids": ["ABP0043"], "aa": 1099, "ptm": "0.58"},
     {"seq": "SEQ036", "sha256": "25b7ee052c9548f2885df776c40111552d9f9c5ec999d528b42b466933220303", "ids": ["ABP0044"], "aa": 684, "ptm": "0.77"},
