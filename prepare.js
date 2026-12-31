@@ -9,14 +9,37 @@
  function status(extra=''){
    el('status').textContent='已核验 '+records.size+' / '+window.ABDEPO_AFS.models.length+extra;
  }
+ let viewer,release;
+ function resetView(){
+   viewer?.destroy();release?.();viewer=release=undefined;
+   el('display').hidden=true;
+ }
+ function view(r,focus=false){
+   resetView();
+   if(!r)return;
+   const m=r.m,key='AFS-'+m.seq+'-preview';
+   el('picker').value=m.seq;
+   el('facts').textContent=m.seq+(m.partial?' · 部分序列':'')+' · '+m.aa+' aa · pTM '+(m.ptm??r.ptm)+' · '+r.atomCount+' 个原子';
+   el('display').hidden=false;
+   release=protein.registerTrace(key,r.res.map(a=>[...a.atoms.CA,0,0,0,0,a.confidence]));
+   viewer=protein.viewer(el('frame'),key,{roll:0,turn:0,zoom:.91});
+   for(const row of el('rows').children)row.setAttribute('aria-current',String(row.id===m.seq));
+   if(focus)el('display').scrollIntoView({block:'center'});
+ }
+ el('picker').onchange=()=>view(records.get(el('picker').value));
+ for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>viewer?.(b.dataset.view);
  function rows(){
+   const before=el('picker').value;
+   el('picker').replaceChildren();
    el('records').hidden=!records.size;
    el('rows').replaceChildren();
    for(const r of sorted()){
      const row=document.createElement('div'),name=r.m.seq+'.cif';
      row.id=r.m.seq;
+     el('picker').add(new Option(r.m.seq+' · '+r.m.ids.join(' / '),r.m.seq));
      for(const [tag,text,fn] of [
-       ['strong',r.m.seq],['span',r.m.aa+' aa · '+r.atomCount+' 原子 · pTM '+r.m.ptm+' · '+(r.matched?'输入已比对':'未附输入记录')],
+       ['strong',r.m.seq],['span',r.m.aa+' aa · '+r.atomCount+' 原子 · pTM '+(r.m.ptm??r.ptm)+' · '+(r.matched?'输入已比对':'未附输入记录')],
+       ['button','查看 3D',()=>view(r,true)],
        ['button','查看 mmCIF',()=>{
          el('code').hidden=false;el('fileTitle').textContent=name;
          el('checksum').textContent='SHA-256  '+r.hash;el('cif').value=r.output;
@@ -28,6 +51,7 @@
      }
      el('rows').append(row);
    }
+   view(records.get(before)||sorted()[0]);
  }
  function busy(state){
    for(const id of ['archives','folder'])el(id).disabled=state;
@@ -37,7 +61,7 @@
    const files=Array.from(ev.target.files).filter(f=>/\.zip$/i.test(f.name));
    ev.target.value='';
    if(!files.length)return;
-   busy(true);el('issues').replaceChildren();el('code').hidden=true;el('cif').value='';
+   busy(true);resetView();el('records').hidden=true;el('issues').replaceChildren();el('code').hidden=true;el('cif').value='';
    const issue=s=>{const line=document.createElement('div');line.textContent=s;el('issues').append(line)};
    let skipped=0,verified=0;
    try{

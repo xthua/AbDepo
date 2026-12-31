@@ -17,7 +17,7 @@ const afView=(()=>{
  const stateLabel=m=>published(m)?tr('查看 3D','View 3D'):local.has(m.seq)?
    tr('本机 3D','Local 3D'):tr('仅摘要 · 坐标未发布','Summary · coordinates pending');
  function localPicker(m){
-   const expected=m.reused?tr('原始复用单体 ZIP','original reused monomer ZIP'):'fold_'+[m.seq,...m.ids].join('_').toLowerCase()+'.zip';
+   const expected=m.reused?tr('原始复用单体 ZIP','original reused monomer ZIP'):'fold_'+afArchive.key(m)+'.zip';
    return '<div class="af-local"><div class="af-drop"><strong>'+tr('尚无公开坐标','Coordinates not yet published')+'</strong>'+
      '<label>'+tr('拖入或选择 ','Drop or select ')+esc(expected)+tr(' 或 ',' or ')+m.seq+'.cif'+
      '<input type="file" class="af-file" accept=".zip,.cif,.mmcif"></label></div>'+
@@ -45,7 +45,7 @@ const afView=(()=>{
    return '<section class="af-stage" data-native data-structure="'+m.seq+'" aria-label="'+rank+'">'+
       (record?'<div class="af-bar"><strong>'+rank+'</strong><a href="'+reference(m)+'">'+tr('独立查看','Open viewer')+' ↗</a></div>':
      '<div class="af-bar">'+selectors(m)+'<a href="#afserver">'+tr('返回列表','Index')+'</a></div>'+
-     '<div class="af-facts"><strong>'+m.seq+'</strong><span>'+m.aa+' aa</span><span>pTM '+m.ptm+'</span><span>'+rank+'</span>'+
+     '<div class="af-facts"><strong>'+m.seq+'</strong><span>'+m.aa+' aa</span><span>pTM '+(m.ptm??tr('待核对','pending'))+'</span><span>'+rank+'</span>'+
       (m.reused?'<span>'+tr('复用同一单体','Reused monomer')+'</span>':'')+'</div>'+
      '<div class="af-related">'+m.ids.map(id=>'<a href="#catalog?id='+id+'">'+esc(id+' · '+get(id).name)+'</a>').join('')+'</div>')+
      (published(m)?'':localPicker(m))+
@@ -104,7 +104,7 @@ const afView=(()=>{
      if(abort.signal.aborted||!thumb.isConnected)return;
      thumb.querySelector('.figure').hidden=false;
      display=trace(item,thumb.querySelector('canvas'),'-preview');
-     status.textContent='Cα pLDDT · pTM '+m.ptm;
+     status.textContent='Cα pLDDT · pTM '+(m.ptm??tr('待核对','pending'));
    }).catch(()=>{
      if(abort.signal.aborted)return;
      thumb.querySelector('.figure').hidden=true;

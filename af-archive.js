@@ -12,7 +12,7 @@ const afArchive = (() => {
  }
  const digest=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x))),b=>b.toString(16).padStart(2,'0')).join('');
  const stem=name=>name.toLowerCase().replace(/^fold_/,'');
- const key=m=>[m.seq,...m.ids].join('_').toLowerCase();
+ const key=m=>[m.seq,...(m.partial?['PARTIAL']:[]),...m.ids].join('_').toLowerCase();
  const alias='b67b798e98f1bd7292b513ed5c3f1434505b8624d722495df678dd257915de58';
  async function match(name){
    // Chrome may suffix the outer ZIP after a second download. Member names,
@@ -63,7 +63,7 @@ const afArchive = (() => {
      return decode(out);
    }
    const summary=JSON.parse(await entry('_summary_confidences_0.json'));
-   check(typeof summary.ptm==='number'&&Math.abs(Number(m.ptm)-summary.ptm)<=.005001,'pTM mismatch');
+   check(Number.isFinite(summary.ptm)&&summary.ptm>=0&&summary.ptm<=1&&(m.ptm===null||Math.abs(Number(m.ptm)-summary.ptm)<=.005001),'pTM mismatch');
    const request=await entry('_job_request.json',false);
    let sequence='';
    if(request){
@@ -77,7 +77,7 @@ const afArchive = (() => {
      check(sequence.length===m.aa,'Request length mismatch');
    }
    const result=afCif.parse(await entry('_model_0.cif'),m,sequence);
-   return {...result,matched:!!sequence,hash:await digest(result.output)};
+   return {...result,ptm:summary.ptm,matched:!!sequence,hash:await digest(result.output)};
  }
  // A portable ZIP containing only reviewed public files and the required notice.
  async function bundle(items){
@@ -99,5 +99,5 @@ const afArchive = (() => {
    e.setUint32(12,length,true);e.setUint32(16,offset,true);
    return new Blob([...body,...dir,e],{type:'application/zip'});
  }
- return {read,match,bundle,digest};
+ return {read,match,bundle,digest,key};
 })();

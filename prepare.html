@@ -24,26 +24,42 @@ input{max-width:100%}button:hover,input::file-selector-button:hover{background:#
 #rows span{flex:auto;color:#455c75;font:14px/1.7 system-ui}#rows button{font-size:14px}
 textarea{width:100%;height:45vh;white-space:pre;margin-top:12px;color:#142743;border:1px solid #afc6de;border-radius:6px;padding:12px;font:13px/1.5 monospace}
 #code small{display:block;overflow-wrap:anywhere}
+#frame{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;background:#f7fafd;border-radius:10px;margin:12px 0}
+#display .line{gap:8px}#display select{font:inherit;border:1px solid #b5c9dc;color:#162e46;background:#fff;padding:.45em;border-radius:8px;max-width:100%}
+#display button{font-size:14px}#display h2{margin-right:auto}
+#display small{display:block;margin-top:10px}.scale{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:13px}.scale i{display:inline-block;border-radius:2px;height:9px;width:12px;margin-right:4px}
+#facts{font-variant-numeric:tabular-nums;color:#35516e;font-size:15px;margin:8px 0}
+#rows div[aria-current=true] strong{color:#095fae}
 </style>
-<script defer src="afserver-data.js?v=20261230-af59-0"></script>
+<script defer src="afserver-data.js?v=20261231-af79-1"></script>
 <script defer src="af-cif.js?v=1"></script>
-<script defer src="af-archive.js?v=20261230-inline1"></script>
-<script defer src="prepare.js?v=1"></script>
+<script defer src="af-archive.js?v=20261231-af79-1"></script>
+<script defer src="model.js?v=20261230-inline1"></script>
+<script defer src="prepare.js?v=20261231-af79-1"></script>
 </head>
 <body>
 <main>
 <nav><b>AbDepo</b> 结构整理 <a href="./#afserver">返回单体预测</a></nav>
-<header><h1>在本机提取排名第一的模型</h1>
-<p>可核验 AbDepo 单体预测索引中的 59 个 AlphaFold Server 结果。页面只在此浏览器中解压和核验文件，不上传原始 ZIP。关闭或刷新页面会清空临时结果。</p></header>
+<header><h1>核验并查看排名第一的结构</h1>
+<p>可核验 AbDepo 单体预测索引中的 79 个 AlphaFold Server 结果。页面只在此浏览器中解压和核验文件，不上传原始 ZIP。关闭或刷新页面会清空临时结果。</p></header>
 <section>
 <div class="line">
 <label>从下载目录多选 ZIP<input type="file" id="archives" multiple accept=".zip"></label>
 <label>或选择已归档的 outputs 文件夹<input type="file" id="folder" webkitdirectory multiple></label>
 </div>
-<p><small>可分多次添加。仅打开清单内名称匹配的 ZIP。核对第 1 名模型的来源、长度、链数、pTM 和原子记录，若含任务输入则逐位比对。SEQ006 只接受核实过的复用单体。</small></p>
-<div class="line"><span id="status" role="status">已核验 0 / 59</span><button id="bundle" disabled>导出结构包</button></div>
+<p><small>可分多次添加。仅打开清单内名称匹配的 ZIP。核对第 1 名模型的来源、长度、链数和原子记录，有公开评分时比对 pTM。含任务输入时逐位比对。SEQ006 只接受核实过的复用单体。</small></p>
+<div class="line"><span id="status" role="status">已核验 0 / 79</span><button id="bundle" disabled>导出结构包</button></div>
 <div id="issues" role="alert"></div>
 </section>
+<section id="display" hidden aria-label="本机三维预览">
+<div class="line"><h2>本机三维预览</h2><select id="picker" aria-label="切换模型"></select></div>
+<div id="facts" aria-live="polite"></div>
+<canvas id="frame" width="1360" height="800" tabindex="0" aria-label="用方向键旋转，正负号缩放，0 复位"></canvas>
+<div class="line">
+<button data-view="left" aria-label="向左旋转">←</button><button data-view="right" aria-label="向右旋转">→</button>
+<button data-view="in" aria-label="放大">＋</button><button data-view="out" aria-label="缩小">−</button><button data-view="reset">复位</button>
+<div class="scale"><b>Cα pLDDT</b><span><i style="background:#0039b9"></i>≥ 90</span><span><i style="background:#50bce5"></i>70–&lt;90</span><span><i style="background:#f1d445"></i>50–&lt;70</span><span><i style="background:#f28325"></i>&lt; 50</span></div></div>
+<small>拖动可旋转 Cα 主链。预览仅在当前页面可见，下载的 mmCIF 保留全部原子。</small></section>
 <section id="records" hidden><h2>已核验的结构</h2><p><small>导出结构包只包含每个 SEQ 的排名第一模型 mmCIF 和使用声明。文件保留原子坐标和置信度，可还原蛋白序列。任务请求、原 ZIP 和其他排名不会打包。</small></p><div id="rows"></div></section>
 <section hidden id="code"><h2 id="fileTitle"></h2><small id="checksum"></small><textarea id="cif" readonly aria-label="mmCIF 文件内容" spellcheck="false" wrap="off"></textarea></section>
 <footer>仅限非商业用途。使用相关预测结果须遵守 <a href="https://alphafoldserver.com/output-terms" rel="noopener noreferrer" target="_blank">AlphaFold Server 输出使用条款</a>。<br>AlphaFold 3 · Abramson et al., Nature (2024) · <a href="https://doi.org/10.1038/s41586-024-07487-w">10.1038/s41586-024-07487-w</a></footer>
