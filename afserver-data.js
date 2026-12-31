@@ -70,7 +70,7 @@ window.ABDEPO_AFS = {
     {"seq": "SEQ061", "sha256": "679290d319cc7a1d6361eb18f0ae4c6cb9e10f1e5d3defb6014b81e8fca1c022", "ids": ["ABP0071"], "aa": 777, "ptm": "0.68", "reviewed": "2026-12-31"},
     {"seq": "SEQ062", "sha256": "3fdacfe3a5d58baa6475c6e8d55d8f41d1f9e8e6ee4a8799ea5a8ffdab6b95b9", "ids": ["ABP0072"], "aa": 851, "ptm": "0.76", "reviewed": "2026-12-31"},
     {"seq": "SEQ063", "sha256": "a9291b9aa14e840256b40a7fa50028d8407a5e71fa3cd9d5ea46a4dd3c70222b", "ids": ["ABP0073"], "aa": 773, "ptm": "0.73", "reviewed": "2026-12-31"},
-    {"seq": "SEQ064", "ids": ["ABP0074"], "aa": 738, "ptm": "0.62", "reviewed": "2026-12-31"},
+    {"seq": "SEQ064", "sha256": "4d409ffeccea879db26d0e2b0af909483afe7f3b002a9c8d9407fdec1caaee1a", "ids": ["ABP0074"], "aa": 738, "ptm": "0.62", "reviewed": "2026-12-31"},
     {"seq": "SEQ065", "sha256": "d6e76996af189a8566a5ddfacca12858500176137144e65cefac51a35157211e", "ids": ["ABP0075"], "aa": 706, "ptm": "0.7", "reviewed": "2026-12-31"},
     {"seq": "SEQ066", "sha256": "2ecb001f1673de6f1888102d9dfa1e9de9e48caee045bc8bed3ac9c6360f520e", "ids": ["ABP0076"], "aa": 706, "ptm": "0.7", "reviewed": "2026-12-31"},
     {"seq": "SEQ067", "sha256": "5c2342edd960f09f2bd2c40322fba91af0bd8397b387630867e2de6b30af2f1b", "ids": ["ABP0077"], "aa": 790, "ptm": "0.79", "reviewed": "2026-12-31"},
